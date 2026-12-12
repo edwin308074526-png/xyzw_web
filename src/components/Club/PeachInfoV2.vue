@@ -98,7 +98,7 @@
               >
               <NAvatar
                 round
-                :size="32"
+                :size="28"
                 :src="battleInfo.ownClub?.logo || '/icons/xiaoyugan.png'"
                 class="club-logo-inline"
               />
@@ -110,9 +110,6 @@
               {{ battleInfo.ownClub.memberCount }}人 |
               {{ battleInfo.ownClub.quenchNum }}红 |
               {{ formatPower(battleInfo.ownClub.power) }}
-            </div>
-            <div class="club-stats announcement club-announce-text">
-              {{ battleInfo.ownClub.announcement }}
             </div>
           </div>
         </div>
@@ -131,7 +128,7 @@
               >
               <NAvatar
                 round
-                :size="32"
+                :size="28"
                 :src="battleInfo.opponentClub?.logo || '/icons/xiaoyugan.png'"
                 class="club-logo-inline"
               />
@@ -143,9 +140,6 @@
               {{ battleInfo.opponentClub.memberCount }}人 |
               {{ battleInfo.opponentClub.quenchNum }}红 |
               {{ formatPower(battleInfo.opponentClub.power) }}
-            </div>
-            <div class="club-stats announcement club-announce-text">
-              {{ battleInfo.opponentClub.announcement }}
             </div>
           </div>
         </div>
@@ -2314,9 +2308,9 @@ watch(selectedTokenId, (newTokenId, oldTokenId) => {
 
 .header-section {
   text-align: center;
-  margin-bottom: 6px;
+  margin-bottom: 4px;
   background: linear-gradient(to bottom, #f0f7ff, #fff);
-  padding: 6px 12px;
+  padding: 4px 12px;
   border-radius: 10px;
   border: 1px solid #d6e8f7;
   flex-shrink: 0;
@@ -2327,7 +2321,7 @@ watch(selectedTokenId, (newTokenId, oldTokenId) => {
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
   gap: 0;
-  margin-bottom: 2px;
+  margin-bottom: 0;
   width: 100%;
 }
 
@@ -2340,7 +2334,7 @@ watch(selectedTokenId, (newTokenId, oldTokenId) => {
   align-self: stretch;
   justify-content: center;
   width: 100%;
-  min-height: 62px;
+  min-height: 52px;
   box-sizing: border-box;
   overflow: hidden;
 }
@@ -2444,23 +2438,11 @@ watch(selectedTokenId, (newTokenId, oldTokenId) => {
 .club-stats {
   font-size: 14px;
   color: #5a7a9a;
-
-  &.announcement {
-    white-space: pre-wrap;
-    word-break: break-all;
-    max-width: 300px;
-    line-height: 1.25;
-  }
 }
 
 /* 分色：人数/战力行 */
 .club-power-text {
   color: #5a7a9a;
-}
-
-.club-announce-text {
-  color: #8a9aaa;
-  font-size: 12px;
 }
 
 /* 我方服号和名字：蓝色系 */
