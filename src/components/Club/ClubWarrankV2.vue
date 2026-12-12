@@ -184,7 +184,7 @@
               :class="{ active: activeFriendFoe === '结盟' }"
               @click="activeFriendFoe = '结盟'"
             >
-              <span class="tab-text">结盟</span>
+              <span class="tab-text">盟友</span>
               <span class="tab-count">{{ getFriendFoeCount("结盟") }}</span>
             </div>
             <div
@@ -292,7 +292,7 @@
             class="salt-table"
             :row-class-name="getSaltTableRowClassName"
             size="small"
-            :scroll-x="1380"
+            :scroll-x="friendlyFoe ? 1360 : 1380"
           />
         </div>
 
@@ -923,9 +923,11 @@ const allianceOptions = [
 
 // 敌友分类（样式三）：结盟 / 敌对
 const friendFoeOptions = [
-  { label: "结盟", value: "结盟" },
+  { label: "盟友", value: "结盟" },
   { label: "敌对", value: "敌对" },
 ];
+// 展示用名称：结盟 → 盟友（存储值保持不变，兼容地图和已有标记）
+const friendFoeLabel = (value) => (value === "结盟" ? "盟友" : value);
 // 分组顺序：已标记的分类在前，未标记的排在最后
 const friendFoeGroupOrder = ["结盟", "敌对", "未标记"];
 const isFriendFoeMode = computed(() => props.friendlyFoe);
@@ -1183,7 +1185,11 @@ const getEquipment = (equipment) => {
 
 // 盐场表格列定义
 const getMergedTableRowColSpan = (row) =>
-  row.__isGroupHeader || row.__isFetchTimeFooter ? 9 : 1;
+  row.__isGroupHeader || row.__isFetchTimeFooter
+    ? props.friendlyFoe
+      ? 8
+      : 9
+    : 1;
 const getHiddenMergedTableCellColSpan = (row) =>
   row.__isGroupHeader || row.__isFetchTimeFooter ? 0 : 1;
 const formatDateTime = (date) => {
@@ -1301,7 +1307,7 @@ const saltTableColumns = [
           h(
             "span",
             { class: "salt-alliance-group-label" },
-            `${row.alliance}（${row.count}家） ${redQuenchLabel} ${row.avgRedQuench}红`,
+            `${friendFoeLabel(row.alliance)}（${row.count}家） ${redQuenchLabel} ${row.avgRedQuench}红`,
           ),
         ]);
       }
@@ -1653,13 +1659,18 @@ const saltTableColumns = [
       );
     },
   },
-  {
-    title: "等级",
-    key: "level",
-    width: 40,
-    align: "center",
-    colSpan: getHiddenMergedTableCellColSpan,
-  },
+  // 样式三不展示等级列
+  ...(props.friendlyFoe
+    ? []
+    : [
+        {
+          title: "等级",
+          key: "level",
+          width: 40,
+          align: "center",
+          colSpan: getHiddenMergedTableCellColSpan,
+        },
+      ]),
   {
     title: "公告",
     key: "announcement",
