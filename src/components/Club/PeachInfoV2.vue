@@ -193,7 +193,7 @@
         :bordered="false"
         size="small"
         striped
-        :scroll-x="1260"
+        :scroll-x="1048"
         class="members-data-table"
       />
     </div>
@@ -1578,41 +1578,6 @@ const columns = [
     width: 80,
     align: "center",
     render: (row) => h("span", { style: { color: "#ff4d4f" } }, row.redQuench),
-  },
-  {
-    title: "珍卡",
-    key: "legacy",
-    width: 92,
-    align: "center",
-    render: (row) => {
-      // 与切磋界面「游戏名」后面那个标签同源：roleInfo.legacy.color 查 legacycolor
-      const cfg = legacycolor[row.legacy];
-      if (!row.legacy || !cfg) {
-        return h("span", { class: "legacy-none" }, "—");
-      }
-      return h(
-        NTag,
-        {
-          size: "small",
-          bordered: false,
-          color: { color: cfg.value, textColor: "#fff" },
-        },
-        { default: () => cfg.name },
-      );
-    },
-  },
-  {
-    title: "玩具",
-    key: "toy",
-    width: 120,
-    align: "center",
-    render: (row) => {
-      const toyName = row.toyName;
-      if (!toyName) {
-        return h("span", { class: "toy-none" }, "—");
-      }
-      return h("span", { class: "toy-name" }, toyName);
-    },
   },
   {
     title: "宠物",
