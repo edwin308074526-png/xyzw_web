@@ -224,6 +224,28 @@ const exportImage = async () => {
 
   exporting.value = true;
   try {
+    const elementRect = element.getBoundingClientRect();
+
+    // 以右侧俱乐部列表的内容底部为裁剪基准，去掉导出图片下方的空白区域
+    let exportHeight = elementRect.height;
+    const listEl = element.querySelector(".legion-list");
+    const firstGroup = listEl?.firstElementChild;
+    const lastGroup = listEl?.lastElementChild;
+    if (listEl && firstGroup && lastGroup) {
+      const listStyle = getComputedStyle(listEl);
+      const paddingTop = Number.parseFloat(listStyle.paddingTop) || 0;
+      const paddingBottom = Number.parseFloat(listStyle.paddingBottom) || 0;
+      const listTop = listEl.getBoundingClientRect().top - elementRect.top;
+      exportHeight = Math.min(
+        elementRect.height,
+        listTop +
+          (lastGroup.getBoundingClientRect().bottom -
+            firstGroup.getBoundingClientRect().top) +
+          paddingTop +
+          paddingBottom,
+      );
+    }
+
     const canvas = await html2canvas(element, {
       useCORS: true,
       scale: 2, // Higher quality
@@ -231,9 +253,23 @@ const exportImage = async () => {
       ignoreElements: (el) => el.classList.contains("no-export"),
     });
 
+    // 按右侧信息的底部高度裁剪画布
+    const scale = elementRect.width ? canvas.width / elementRect.width : 1;
+    const cropHeight = Math.round(exportHeight * scale);
+    let outputCanvas = canvas;
+    if (cropHeight > 0 && cropHeight < canvas.height) {
+      outputCanvas = document.createElement("canvas");
+      outputCanvas.width = canvas.width;
+      outputCanvas.height = cropHeight;
+      const outputCtx = outputCanvas.getContext("2d");
+      outputCtx.fillStyle = "#ffffff";
+      outputCtx.fillRect(0, 0, outputCanvas.width, outputCanvas.height);
+      outputCtx.drawImage(canvas, 0, 0);
+    }
+
     const link = document.createElement("a");
     link.download = `盐场地图_${getCurrentTimeByFormat("yyyyMMdd_HHmmss")}.png`;
-    link.href = canvas.toDataURL("image/png");
+    link.href = outputCanvas.toDataURL("image/png");
     link.click();
     message.success("导出成功");
   } catch (error) {
