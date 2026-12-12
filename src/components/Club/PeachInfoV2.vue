@@ -2625,14 +2625,9 @@ watch(selectedTokenId, (newTokenId, oldTokenId) => {
   padding: 2px 0;
 }
 
-.members-data-table :deep(.lineup-card-list) {
-  width: 100%;
-  justify-content: space-between;
-}
-
 .members-data-table :deep(.lineup-hero-card) {
   display: flex;
-  flex: 1 1 auto;
+  flex: 0 0 auto;
   flex-direction: column;
   justify-content: center;
   gap: 1px;
@@ -2709,6 +2704,11 @@ watch(selectedTokenId, (newTokenId, oldTokenId) => {
   padding-bottom: 8px;
   padding-left: 8px;
   padding-right: 8px;
+}
+
+/* 表格按内容自适应宽度，不随容器拉宽，避免列间被撑出大段空白 */
+.members-data-table :deep(.n-data-table-table) {
+  width: max-content;
 }
 
 :deep(.lineup-hero) {
