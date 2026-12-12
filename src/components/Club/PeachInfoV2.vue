@@ -2697,12 +2697,12 @@ watch(selectedTokenId, (newTokenId, oldTokenId) => {
 :deep(.lineup-cell) {
   display: inline-flex;
   flex-wrap: nowrap;
-  align-items: flex-start;
+  align-items: center;
   gap: 0;
   font-size: 12px;
   white-space: nowrap;
   overflow-wrap: normal;
-  vertical-align: top;
+  vertical-align: middle;
 }
 
 :deep(.lineup-fish-name) {
@@ -2717,12 +2717,12 @@ watch(selectedTokenId, (newTokenId, oldTokenId) => {
   color: #faad14;
 }
 
-:deep(.n-data-table-td) {
-  vertical-align: top;
+.members-data-table :deep(.n-data-table-td) {
+  vertical-align: middle;
 }
 
-:deep(.n-data-table-td:last-child) {
-  vertical-align: top;
+.members-data-table :deep(.n-data-table-td:last-child) {
+  vertical-align: middle;
 }
 
 :deep(.lineup-hero) {
