@@ -193,7 +193,7 @@
         :bordered="false"
         size="small"
         striped
-        :scroll-x="1048"
+        :scroll-x="980"
         class="members-data-table"
       />
     </div>
@@ -1512,14 +1512,14 @@ const columns = [
   {
     title: "序号",
     key: "index",
-    width: 60,
+    width: 52,
     align: "center",
     render: (_, index) => index + 1,
   },
   {
     title: "头像",
     key: "headImg",
-    width: 60,
+    width: 54,
     align: "center",
     render: (row) => {
       if (row.headImg) {
@@ -1541,14 +1541,14 @@ const columns = [
   {
     title: "ID",
     key: "id",
-    width: 110,
+    width: 96,
     align: "center",
     render: (row) => h("span", { class: "member-id-cell" }, row.id),
   },
   {
     title: "角色名称",
     key: "name",
-    width: 150,
+    width: 132,
     align: "center",
     render: (row) => {
       return h(
@@ -1568,21 +1568,21 @@ const columns = [
   {
     title: "战力",
     key: "power",
-    width: 100,
+    width: 88,
     align: "center",
     render: (row) => formatPower(row.power),
   },
   {
     title: "红淬",
     key: "redQuench",
-    width: 80,
+    width: 64,
     align: "center",
     render: (row) => h("span", { style: { color: "#ff4d4f" } }, row.redQuench),
   },
   {
     title: "宠物",
     key: "pet",
-    width: 110,
+    width: 100,
     align: "center",
     render: (row) => {
       const pet = row.pet;
@@ -1680,7 +1680,7 @@ const columns = [
   {
     title: "阵容类型",
     key: "lineupType",
-    width: 96,
+    width: 88,
     align: "center",
     render: (row) => {
       const type = row.lineupType;
@@ -2621,7 +2621,7 @@ watch(selectedTokenId, (newTokenId, oldTokenId) => {
   display: flex;
   flex-wrap: nowrap;
   align-items: stretch;
-  gap: 4px;
+  gap: 3px;
   padding: 2px 0;
 }
 
@@ -2631,7 +2631,7 @@ watch(selectedTokenId, (newTokenId, oldTokenId) => {
   justify-content: center;
   gap: 1px;
   min-width: 0;
-  padding: 2px 6px;
+  padding: 2px 4px;
   border-radius: 5px;
   background-color: rgba(64, 169, 255, 0.07);
   white-space: nowrap;
@@ -2686,17 +2686,23 @@ watch(selectedTokenId, (newTokenId, oldTokenId) => {
   vertical-align: middle;
   padding-top: 6px;
   padding-bottom: 6px;
+  padding-left: 8px;
+  padding-right: 8px;
 }
 
 .members-data-table :deep(.n-data-table-td:last-child) {
   vertical-align: middle;
   padding-top: 6px;
   padding-bottom: 6px;
+  padding-left: 8px;
+  padding-right: 8px;
 }
 
 .members-data-table :deep(.n-data-table-th) {
   padding-top: 8px;
   padding-bottom: 8px;
+  padding-left: 8px;
+  padding-right: 8px;
 }
 
 :deep(.lineup-hero) {
