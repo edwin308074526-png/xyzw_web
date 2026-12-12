@@ -2176,8 +2176,8 @@ watch(selectedTokenId, (newTokenId, oldTokenId) => {
 .peach-info-card {
   background: #fff;
   border-radius: 8px;
-  padding: 16px;
-  min-height: 400px;
+  padding: 12px 16px;
+  min-height: 300px;
   height: auto;
   display: flex;
   flex-direction: column;
@@ -2221,7 +2221,7 @@ watch(selectedTokenId, (newTokenId, oldTokenId) => {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 8px;
+  margin-bottom: 6px;
   padding: 0 8px;
   flex-shrink: 0;
 
@@ -2321,18 +2321,18 @@ watch(selectedTokenId, (newTokenId, oldTokenId) => {
 
 .main-title {
   text-align: center;
-  margin: 0 0 8px 0;
-  font-size: 18px;
+  margin: 0 0 6px 0;
+  font-size: 17px;
   font-weight: bold;
   color: #333;
 }
 
 .header-section {
   text-align: center;
-  margin-bottom: 12px;
+  margin-bottom: 8px;
   background: linear-gradient(to bottom, #f0f7ff, #fff);
-  padding: 10px 14px;
-  border-radius: 12px;
+  padding: 8px 12px;
+  border-radius: 10px;
   border: 1px solid #d6e8f7;
   flex-shrink: 0;
 }
@@ -2342,7 +2342,7 @@ watch(selectedTokenId, (newTokenId, oldTokenId) => {
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
   gap: 0;
-  margin-bottom: 6px;
+  margin-bottom: 4px;
   width: 100%;
 }
 
@@ -2350,12 +2350,12 @@ watch(selectedTokenId, (newTokenId, oldTokenId) => {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
+  gap: 2px;
   /* 两侧卡片等高：让内容撑满 grid 格 */
   align-self: stretch;
   justify-content: center;
   width: 100%;
-  min-height: 92px;
+  min-height: 76px;
   box-sizing: border-box;
   overflow: hidden;
 }
@@ -2371,8 +2371,8 @@ watch(selectedTokenId, (newTokenId, oldTokenId) => {
     #72b8e8 100%
   );
   border: 1px solid rgba(42, 127, 184, 0.3);
-  border-radius: 20px 0 0 20px;
-  padding: 8px 22px 8px 14px;
+  border-radius: 16px 0 0 16px;
+  padding: 6px 20px 6px 12px;
   box-shadow:
     inset -10px 0 20px rgba(42, 127, 184, 0.22),
     4px 0 14px rgba(42, 127, 184, 0.15);
@@ -2390,8 +2390,8 @@ watch(selectedTokenId, (newTokenId, oldTokenId) => {
     #e8726f 100%
   );
   border: 1px solid rgba(193, 84, 79, 0.3);
-  border-radius: 0 20px 20px 0;
-  padding: 8px 14px 8px 22px;
+  border-radius: 0 16px 16px 0;
+  padding: 6px 12px 6px 20px;
   box-shadow:
     inset 10px 0 20px rgba(193, 84, 79, 0.22),
     -4px 0 14px rgba(193, 84, 79, 0.15);
@@ -2464,7 +2464,7 @@ watch(selectedTokenId, (newTokenId, oldTokenId) => {
     white-space: pre-wrap;
     word-break: break-all;
     max-width: 300px;
-    line-height: 1.35;
+    line-height: 1.25;
   }
 }
 
@@ -2480,7 +2480,7 @@ watch(selectedTokenId, (newTokenId, oldTokenId) => {
 
 .club-announce-text {
   color: #8a9aaa;
-  font-size: 13px;
+  font-size: 12px;
 }
 
 /* 我方服号和名字：蓝色系 */
@@ -2503,8 +2503,8 @@ watch(selectedTokenId, (newTokenId, oldTokenId) => {
   position: relative;
   z-index: 10;
   /* 圆形底盘 */
-  width: 56px;
-  height: 56px;
+  width: 48px;
+  height: 48px;
   border-radius: 50%;
   background: linear-gradient(
     135deg,
@@ -2546,7 +2546,7 @@ watch(selectedTokenId, (newTokenId, oldTokenId) => {
 
 .vs-v {
   color: #e8f4ff;
-  font-size: 24px;
+  font-size: 20px;
   text-shadow:
     0 0 8px rgba(255, 255, 255, 0.6),
     1px 2px 4px rgba(0, 0, 0, 0.4);
@@ -2555,7 +2555,7 @@ watch(selectedTokenId, (newTokenId, oldTokenId) => {
 
 .vs-s {
   color: #ffe8e8;
-  font-size: 24px;
+  font-size: 20px;
   text-shadow:
     0 0 8px rgba(255, 200, 200, 0.6),
     1px 2px 4px rgba(0, 0, 0, 0.4);
@@ -2574,11 +2574,11 @@ watch(selectedTokenId, (newTokenId, oldTokenId) => {
   display: flex;
   justify-content: center;
   align-items: center;
-  height: 300px;
+  height: 220px;
 }
 
 .members-table {
-  margin-top: 10px;
+  margin-top: 8px;
   flex: none;
   overflow: visible;
   /* Use NDataTable's scroll or auto here */
@@ -2603,10 +2603,10 @@ watch(selectedTokenId, (newTokenId, oldTokenId) => {
 }
 
 .table-title {
-  font-size: 16px;
+  font-size: 15px;
   font-weight: bold;
   color: #333;
-  margin-bottom: 6px;
+  margin-bottom: 4px;
   padding-left: 8px;
   border-left: 4px solid #1890ff;
 }
@@ -2616,7 +2616,7 @@ watch(selectedTokenId, (newTokenId, oldTokenId) => {
   align-items: center;
   flex-wrap: wrap;
   gap: 4px;
-  margin-bottom: 6px;
+  margin-bottom: 4px;
   padding-left: 12px;
 }
 
@@ -2717,7 +2717,7 @@ watch(selectedTokenId, (newTokenId, oldTokenId) => {
   justify-content: center;
   gap: 1px;
   min-width: 0;
-  padding: 2px 4px;
+  padding: 1px 4px;
   border-radius: 5px;
   background-color: rgba(64, 169, 255, 0.07);
   white-space: nowrap;
@@ -2728,7 +2728,7 @@ watch(selectedTokenId, (newTokenId, oldTokenId) => {
   align-items: center;
   justify-content: center;
   gap: 2px;
-  line-height: 1.25;
+  line-height: 1.15;
   white-space: nowrap;
 }
 
@@ -2770,23 +2770,23 @@ watch(selectedTokenId, (newTokenId, oldTokenId) => {
 
 .members-data-table :deep(.n-data-table-td) {
   vertical-align: middle;
-  padding-top: 4px;
-  padding-bottom: 4px;
+  padding-top: 3px;
+  padding-bottom: 3px;
   padding-left: 8px;
   padding-right: 8px;
 }
 
 .members-data-table :deep(.n-data-table-td:last-child) {
   vertical-align: middle;
-  padding-top: 4px;
-  padding-bottom: 4px;
+  padding-top: 3px;
+  padding-bottom: 3px;
   padding-left: 8px;
   padding-right: 8px;
 }
 
 .members-data-table :deep(.n-data-table-th) {
-  padding-top: 6px;
-  padding-bottom: 6px;
+  padding-top: 4px;
+  padding-bottom: 4px;
   padding-left: 8px;
   padding-right: 8px;
 }
@@ -2892,8 +2892,8 @@ watch(selectedTokenId, (newTokenId, oldTokenId) => {
 }
 
 :deep(.member-avatar-cell) {
-  width: 32px;
-  height: 32px;
+  width: 30px;
+  height: 30px;
   border-radius: 50% !important;
   object-fit: cover;
   border: 2px solid #eee;
@@ -2909,8 +2909,8 @@ watch(selectedTokenId, (newTokenId, oldTokenId) => {
 }
 
 :deep(.member-avatar-placeholder-cell) {
-  width: 32px;
-  height: 32px;
+  width: 30px;
+  height: 30px;
   border-radius: 50% !important;
   background: linear-gradient(135deg, #1890ff 0%, #69c0ff 100%);
   color: white;
