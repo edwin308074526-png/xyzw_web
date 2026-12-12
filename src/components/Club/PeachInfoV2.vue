@@ -2625,8 +2625,14 @@ watch(selectedTokenId, (newTokenId, oldTokenId) => {
   padding: 2px 0;
 }
 
+.members-data-table :deep(.lineup-card-list) {
+  width: 100%;
+  justify-content: space-between;
+}
+
 .members-data-table :deep(.lineup-hero-card) {
   display: flex;
+  flex: 1 1 auto;
   flex-direction: column;
   justify-content: center;
   gap: 1px;
