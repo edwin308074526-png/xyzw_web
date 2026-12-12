@@ -484,6 +484,43 @@ const drawText = (x, y, text, color = "#fff", fontSize = 10) => {
   ctx.fillText(text, x, y);
 };
 
+// 绘制四圣建筑标记：金色描边 + 右上角“圣”角标
+const drawBlessingMark = (x, y) => {
+  ctx.save();
+
+  ctx.strokeStyle = "#f0a020";
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  for (let i = 0; i < 6; i++) {
+    const angle = ((2 * Math.PI) / 6) * i;
+    const px = x + hexSize * Math.cos(angle);
+    const py = y + hexSize * Math.sin(angle);
+    i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+  }
+  ctx.closePath();
+  ctx.stroke();
+
+  const badgeX = x + hexSize * 0.72;
+  const badgeY = y - hexSize * 0.78;
+  const badgeRadius = Math.max(7, hexSize * 0.42);
+  ctx.beginPath();
+  ctx.arc(badgeX, badgeY, badgeRadius, 0, Math.PI * 2);
+  ctx.fillStyle = "#f0a020";
+  ctx.fill();
+  ctx.strokeStyle = "#ffffff";
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+
+  drawText(
+    badgeX,
+    badgeY,
+    "圣",
+    "#ffffff",
+    Math.max(8, badgeRadius * 1.1),
+  );
+  ctx.restore();
+};
+
 // 绘制地图内容
 const drawCanvasContent = () => {
   if (!ctx) return;
@@ -576,6 +613,14 @@ const drawCanvasContent = () => {
           };
         });
 
+  // 四圣建筑 ID 集合（来自各俱乐部的 blessingIdList）
+  const blessingBuildingIds = new Set();
+  Object.values(validData.value?.legionInfo || {}).forEach((legion) => {
+    (legion.blessingIdList || []).forEach((id) => {
+      blessingBuildingIds.add(String(id));
+    });
+  });
+
   nodesToDraw.forEach((node) => {
     const [colStr, rowStr] = node.id.split("_");
     const col = Number.parseInt(colStr);
@@ -613,6 +658,11 @@ const drawCanvasContent = () => {
       if (node.type !== 9) {
         const label = typeLabel(node.type);
         drawText(x, y, label, "#fff", 12);
+      }
+
+      // 标记四圣建筑
+      if (blessingBuildingIds.has(String(node.id))) {
+        drawBlessingMark(x, y);
       }
     }
   });

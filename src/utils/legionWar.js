@@ -2844,6 +2844,7 @@ export const extractValidData = (result) => {
         {
           blessingCount: item.blessingIdList.length, //四圣个数
           blessingScore: item.blessingScore, //四圣分数
+          blessingIdList: item.blessingIdList || [], //四圣建筑ID列表
           buildings: item.buildings, //占领的点位
           redCount: item.custom["red:quench"] || 0, //俱乐部红数
           killCnt: item.killCnt, //击杀数
