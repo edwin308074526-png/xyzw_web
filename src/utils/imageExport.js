@@ -1,52 +1,69 @@
 /**
+ * 判断是否为移动端设备，移动端才使用系统分享
+ * @returns {boolean} 是否移动端
+ */
+const isMobileDevice = () => {
+  const ua = navigator.userAgent || "";
+  if (
+    /Android|iPhone|iPad|iPod|Mobile|HarmonyOS|MicroMessenger/i.test(ua) ||
+    navigator.userAgentData?.mobile === true
+  ) {
+    return true;
+  }
+  return false;
+};
+
+const canvasToBlob = (canvas) =>
+  new Promise((resolve) => {
+    if (typeof canvas.toBlob !== "function") {
+      resolve(null);
+      return;
+    }
+    try {
+      canvas.toBlob((blob) => resolve(blob), "image/png");
+    } catch (error) {
+      console.error("Canvas转换Blob失败:", error);
+      resolve(null);
+    }
+  });
+
+/**
  * 将Canvas导出为图片并下载
- * 兼容处理移动端大图导出问题
+ * 桌面端直接下载文件，移动端优先系统分享、失败后回退下载
  * @param {HTMLCanvasElement} canvas - canvas元素
  * @param {string} filename - 文件名
+ * @returns {Promise<boolean>} 是否成功触发导出
  */
-export const downloadCanvasAsImage = (canvas, filename) => {
-  try {
-    // 优先尝试使用 toBlob，因为它处理大文件更有效率且不容易崩溃
-    if (canvas.toBlob) {
-      canvas.toBlob((blob) => {
-        if (!blob) {
-          console.error("Canvas转换Blob失败");
-          fallbackToDataURL(canvas, filename);
-          return;
-        }
+export const downloadCanvasAsImage = async (canvas, filename) => {
+  const blob = await canvasToBlob(canvas);
 
-        // 尝试使用 navigator.share (主要针对移动端)
-        // 注意：navigator.share 需要在 HTTPS 环境下，且必须由用户手势触发
-        // 这里作为一种尝试，如果失败则回退到下载链接
-        if (
-          navigator.share &&
-          navigator.canShare &&
-          navigator.canShare({
-            files: [new File([blob], filename, { type: blob.type })],
-          })
-        ) {
-          const file = new File([blob], filename, { type: blob.type });
-          navigator
-            .share({
-              files: [file],
-              title: "分享图片",
-              text: filename,
-            })
-            .catch((err) => {
-              console.log("分享失败，尝试下载:", err);
-              downloadBlob(blob, filename);
-            });
-        } else {
-          downloadBlob(blob, filename);
-        }
-      }, "image/png");
-    } else {
-      fallbackToDataURL(canvas, filename);
-    }
-  } catch (e) {
-    console.error("导出图片出错:", e);
-    fallbackToDataURL(canvas, filename);
+  if (!blob) {
+    // toBlob 失败时回退到 DataURL，仍失败则抛错交由调用方提示
+    downloadDataURL(canvas, filename);
+    return true;
   }
+
+  // 仅在移动端尝试系统分享；桌面端直接下载，避免分享面板顶替文件下载
+  if (
+    isMobileDevice() &&
+    typeof navigator.share === "function" &&
+    typeof navigator.canShare === "function"
+  ) {
+    try {
+      const file = new File([blob], filename, {
+        type: blob.type || "image/png",
+      });
+      if (navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file], title: "分享图片", text: filename });
+        return true;
+      }
+    } catch (error) {
+      console.warn("系统分享不可用，改为下载图片:", error);
+    }
+  }
+
+  downloadBlob(blob, filename);
+  return true;
 };
 
 const downloadBlob = (blob, filename) => {
@@ -54,33 +71,36 @@ const downloadBlob = (blob, filename) => {
   const link = document.createElement("a");
   link.href = url;
   link.download = filename;
+  link.style.display = "none";
 
-  // 兼容某些移动端浏览器，添加到body
   document.body.appendChild(link);
-
   try {
     link.click();
-  } catch (e) {
-    console.error("Link click failed", e);
+  } finally {
+    document.body.removeChild(link);
   }
 
-  // 清理
-  document.body.removeChild(link);
-  setTimeout(() => URL.revokeObjectURL(url), 100);
+  // 大图下载需要时间，过早释放 URL 可能导致下载中断
+  setTimeout(() => URL.revokeObjectURL(url), 60 * 1000);
 };
 
-const fallbackToDataURL = (canvas, filename) => {
+const downloadDataURL = (canvas, filename) => {
+  let imgUrl;
   try {
-    const imgUrl = canvas.toDataURL("image/png");
-    const link = document.createElement("a");
-    link.href = imgUrl;
-    link.download = filename;
-    document.body.appendChild(link);
+    imgUrl = canvas.toDataURL("image/png");
+  } catch (error) {
+    console.error("DataURL导出失败:", error);
+    throw new Error("图片导出失败，画布可能过大或被跨域图片污染");
+  }
+
+  const link = document.createElement("a");
+  link.href = imgUrl;
+  link.download = filename;
+  link.style.display = "none";
+  document.body.appendChild(link);
+  try {
     link.click();
+  } finally {
     document.body.removeChild(link);
-  } catch (e) {
-    console.error("DataURL导出失败:", e);
-    // eslint-disable-next-line no-alert -- Preserve the existing native notification or confirmation flow.
-    alert("导出图片失败，图片可能过大");
   }
 };

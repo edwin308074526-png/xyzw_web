@@ -224,6 +224,7 @@
         <n-radio-group v-model:value="warrankStyle" size="small">
           <n-radio-button value="style1">样式一</n-radio-button>
           <n-radio-button value="style2">样式二</n-radio-button>
+          <n-radio-button value="style3">样式三</n-radio-button>
         </n-radio-group>
       </div>
 
@@ -236,10 +237,14 @@
 
       <div
         class="warrank-full-container"
-        :class="{ 'style2-container': warrankStyle === 'style2' }"
+        :class="{
+          'style2-container':
+            warrankStyle === 'style2' || warrankStyle === 'style3',
+        }"
         v-if="saltFieldSubTab === 'warrank'"
       >
         <ClubWarrankV2 v-if="warrankStyle === 'style2'" />
+        <ClubWarrankV2 v-else-if="warrankStyle === 'style3'" friendly-foe />
         <ClubWarrank v-else />
       </div>
 
@@ -420,7 +425,7 @@ const saltFieldSubTab = ref("warrank");
 const peachSubTab = ref("peach");
 const rankSubTab = ref("serverrank");
 
-// 盐场匹配信息详情 / 蟠桃园信息 界面样式选择（style1=原有样式，style2=移植样式）
+// 盐场匹配信息详情 / 蟠桃园信息 界面样式选择（style1=原有样式，style2=移植样式，style3=样式二+敌友分类）
 const warrankStyle = ref(
   localStorage.getItem("club_warrank_style") || "style1",
 );

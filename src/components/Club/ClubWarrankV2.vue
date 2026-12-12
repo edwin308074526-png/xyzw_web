@@ -173,75 +173,105 @@
           </div>
         </div>
 
-        <!-- 联盟分类标签栏 -->
+        <!-- 联盟 / 敌友分类标签栏 -->
         <div
           v-if="battleRecords1 && battleRecords1.legionRankList"
           class="alliance-tabs-section"
         >
-          <div
-            class="alliance-tab alliance-dalianmeng"
-            :class="{ active: activeAlliance === '大联盟' }"
-            @click="setActiveAlliance('大联盟')"
-          >
-            <span class="tab-text">大联盟</span>
-            <span class="tab-count">{{
-              getActiveAllianceCount("大联盟")
-            }}</span>
-          </div>
-          <div
-            class="alliance-tab alliance-mengmeng"
-            :class="{ active: activeAlliance === '梦盟' }"
-            @click="setActiveAlliance('梦盟')"
-          >
-            <span class="tab-text">梦盟</span>
-            <span class="tab-count">{{ getActiveAllianceCount("梦盟") }}</span>
-          </div>
-          <div
-            class="alliance-tab alliance-zhengyi"
-            :class="{ active: activeAlliance === '正义联盟' }"
-            @click="setActiveAlliance('正义联盟')"
-          >
-            <span class="tab-text">正义联盟</span>
-            <span class="tab-count">{{
-              getActiveAllianceCount("正义联盟")
-            }}</span>
-          </div>
-          <div
-            class="alliance-tab alliance-longmeng"
-            :class="{ active: activeAlliance === '龙盟' }"
-            @click="setActiveAlliance('龙盟')"
-          >
-            <span class="tab-text">龙盟</span>
-            <span class="tab-count">{{ getActiveAllianceCount("龙盟") }}</span>
-          </div>
-          <div
-            class="alliance-tab alliance-ximeng"
-            :class="{ active: activeAlliance === '曦盟' }"
-            @click="setActiveAlliance('曦盟')"
-          >
-            <span class="tab-text">曦盟</span>
-            <span class="tab-count">{{ getActiveAllianceCount("曦盟") }}</span>
-          </div>
-          <div
-            class="alliance-tab alliance-unknown"
-            :class="{ active: activeAlliance === '未知联盟' }"
-            @click="setActiveAlliance('未知联盟')"
-          >
-            <span class="tab-text">未知联盟</span>
-            <span class="tab-count">{{
-              getActiveAllianceCount("未知联盟")
-            }}</span>
-          </div>
-          <div
-            class="alliance-tab alliance-all"
-            :class="{ active: activeAlliance === 'all' }"
-            @click="setActiveAlliance('all')"
-          >
-            <span class="tab-text">全部</span>
-            <span class="tab-count">{{
-              battleRecords1.legionRankList.length
-            }}</span>
-          </div>
+          <template v-if="friendlyFoe">
+            <div
+              class="alliance-tab alliance-dalianmeng"
+              :class="{ active: activeFriendFoe === '结盟' }"
+              @click="activeFriendFoe = '结盟'"
+            >
+              <span class="tab-text">结盟</span>
+              <span class="tab-count">{{ getFriendFoeCount("结盟") }}</span>
+            </div>
+            <div
+              class="alliance-tab alliance-zhengyi"
+              :class="{ active: activeFriendFoe === '敌对' }"
+              @click="activeFriendFoe = '敌对'"
+            >
+              <span class="tab-text">敌对</span>
+              <span class="tab-count">{{ getFriendFoeCount("敌对") }}</span>
+            </div>
+            <div
+              class="alliance-tab alliance-all"
+              :class="{ active: activeFriendFoe === 'all' }"
+              @click="activeFriendFoe = 'all'"
+            >
+              <span class="tab-text">全部</span>
+              <span class="tab-count">{{
+                battleRecords1.legionRankList.length
+              }}</span>
+            </div>
+          </template>
+          <template v-else>
+            <div
+              class="alliance-tab alliance-dalianmeng"
+              :class="{ active: activeAlliance === '大联盟' }"
+              @click="setActiveAlliance('大联盟')"
+            >
+              <span class="tab-text">大联盟</span>
+              <span class="tab-count">{{
+                getActiveAllianceCount("大联盟")
+              }}</span>
+            </div>
+            <div
+              class="alliance-tab alliance-mengmeng"
+              :class="{ active: activeAlliance === '梦盟' }"
+              @click="setActiveAlliance('梦盟')"
+            >
+              <span class="tab-text">梦盟</span>
+              <span class="tab-count">{{ getActiveAllianceCount("梦盟") }}</span>
+            </div>
+            <div
+              class="alliance-tab alliance-zhengyi"
+              :class="{ active: activeAlliance === '正义联盟' }"
+              @click="setActiveAlliance('正义联盟')"
+            >
+              <span class="tab-text">正义联盟</span>
+              <span class="tab-count">{{
+                getActiveAllianceCount("正义联盟")
+              }}</span>
+            </div>
+            <div
+              class="alliance-tab alliance-longmeng"
+              :class="{ active: activeAlliance === '龙盟' }"
+              @click="setActiveAlliance('龙盟')"
+            >
+              <span class="tab-text">龙盟</span>
+              <span class="tab-count">{{ getActiveAllianceCount("龙盟") }}</span>
+            </div>
+            <div
+              class="alliance-tab alliance-ximeng"
+              :class="{ active: activeAlliance === '曦盟' }"
+              @click="setActiveAlliance('曦盟')"
+            >
+              <span class="tab-text">曦盟</span>
+              <span class="tab-count">{{ getActiveAllianceCount("曦盟") }}</span>
+            </div>
+            <div
+              class="alliance-tab alliance-unknown"
+              :class="{ active: activeAlliance === '未知联盟' }"
+              @click="setActiveAlliance('未知联盟')"
+            >
+              <span class="tab-text">未知联盟</span>
+              <span class="tab-count">{{
+                getActiveAllianceCount("未知联盟")
+              }}</span>
+            </div>
+            <div
+              class="alliance-tab alliance-all"
+              :class="{ active: activeAlliance === 'all' }"
+              @click="setActiveAlliance('all')"
+            >
+              <span class="tab-text">全部</span>
+              <span class="tab-count">{{
+                battleRecords1.legionRankList.length
+              }}</span>
+            </div>
+          </template>
         </div>
         <!-- 加载状态 -->
         <div v-if="loading1" class="loading-state">
@@ -775,12 +805,17 @@ import {
 } from "@/utils/HeroList";
 import { downloadCanvasAsImage } from "@/utils/imageExport";
 
-defineProps({
+const props = defineProps({
   visible: {
     type: Boolean,
     default: false,
   },
   inline: {
+    type: Boolean,
+    default: false,
+  },
+  // 样式三：将“联盟”列替换为“敌友”（结盟/敌对），并按敌友分类展示
+  friendlyFoe: {
     type: Boolean,
     default: false,
   },
@@ -826,6 +861,78 @@ const allianceOptions = [
   { label: "曦盟", value: "曦盟" },
   { label: "未知联盟", value: "未知联盟" },
 ];
+
+// 敌友分类（样式三）：结盟 / 敌对
+const friendFoeOptions = [
+  { label: "结盟", value: "结盟" },
+  { label: "敌对", value: "敌对" },
+];
+const isFriendFoeMode = computed(() => props.friendlyFoe);
+const activeFriendFoe = ref("all");
+const friendFoeMap = ref({});
+// 按查询日期分别保存敌友标记
+const friendFoeStorageKey = computed(
+  () => `club_warrank_friend_foe_${inputDate1.value}`,
+);
+
+const loadFriendFoeMap = () => {
+  try {
+    const raw = localStorage.getItem(friendFoeStorageKey.value);
+    friendFoeMap.value = raw ? JSON.parse(raw) : {};
+  } catch {
+    friendFoeMap.value = {};
+  }
+};
+
+watch(friendFoeStorageKey, loadFriendFoeMap, { immediate: true });
+
+watch(
+  friendFoeMap,
+  (value) => {
+    if (!isFriendFoeMode.value) return;
+    try {
+      localStorage.setItem(
+        friendFoeStorageKey.value,
+        JSON.stringify(value),
+      );
+    } catch {
+      // 本地存储不可用时仅保留内存状态
+    }
+  },
+  { deep: true },
+);
+
+// 未标记的俱乐部默认视为敌对
+const getFriendFoe = (member) => friendFoeMap.value[member.id] || "敌对";
+
+const setFriendFoe = (member, value) => {
+  friendFoeMap.value = { ...friendFoeMap.value, [member.id]: value };
+};
+
+const getFriendFoeCount = (type) => {
+  if (!battleRecords1.value?.legionRankList) return 0;
+  return battleRecords1.value.legionRankList.filter(
+    (member) => getFriendFoe(member) === type,
+  ).length;
+};
+
+// 数据加载后补齐敌友默认值，保证下拉框与分类一致
+watch(
+  () => battleRecords1.value?.legionRankList,
+  (list) => {
+    if (!isFriendFoeMode.value || !Array.isArray(list)) return;
+    const next = { ...friendFoeMap.value };
+    let changed = false;
+    list.forEach((member) => {
+      if (!next[member.id]) {
+        next[member.id] = "敌对";
+        changed = true;
+      }
+    });
+    if (changed) friendFoeMap.value = next;
+  },
+  { immediate: true },
+);
 
 const toggleEditMode = () => {
   if (!isEditMode.value) {
@@ -928,16 +1035,11 @@ const getSaltTableRowClassName = (row) => {
     return "salt-fetch-time-footer-row";
   }
   if (row.__isGroupHeader) {
-    const index = allianceOptions.findIndex(
-      (option) => option.value === row.alliance,
-    );
-    return `salt-alliance-group-row salt-alliance-group-row-${index === -1 ? 5 : index}`;
+    return `salt-alliance-group-row salt-alliance-group-row-${getGroupColorIndex(row.alliance)}`;
   }
-  const alliance = getMemberAlliance(row);
-  const index = allianceOptions.findIndex(
-    (option) => option.value === alliance,
-  );
-  return `salt-alliance-row salt-alliance-row-${index === -1 ? 5 : index}`;
+  return `salt-alliance-row salt-alliance-row-${getGroupColorIndex(
+    getMemberGroup(row),
+  )}`;
 };
 
 const getMemberRank = (member) => {
@@ -1249,13 +1351,22 @@ const saltTableColumns = [
     colSpan: getHiddenMergedTableCellColSpan,
   },
   {
-    title: "联盟",
+    title: props.friendlyFoe ? "敌友" : "联盟",
     key: "alliance",
-    width: 72,
+    width: props.friendlyFoe ? 92 : 72,
     align: "center",
     colSpan: getHiddenMergedTableCellColSpan,
     render: (row) => {
       if (row.__isGroupHeader || row.__isFetchTimeFooter) return null;
+      if (props.friendlyFoe) {
+        return h(NSelect, {
+          value: getFriendFoe(row),
+          options: friendFoeOptions,
+          size: "small",
+          style: { width: "82px" },
+          "onUpdate:value": (value) => setFriendFoe(row, value),
+        });
+      }
       if (isEditMode.value) {
         return h(NSelect, {
           "v-model:value": manualAlliances.value[row.id],
@@ -1964,13 +2075,17 @@ const handleDuel = async () => {
   }
 };
 
-// 联盟筛选计算属�?
+// 联盟 / 敌友筛选计算属性
 const filteredLegionList = computed(() => {
   if (!battleRecords1.value?.legionRankList) {
     return [];
   }
 
-  if (activeAlliance.value === "all") {
+  const activeFilter = isFriendFoeMode.value
+    ? activeFriendFoe.value
+    : activeAlliance.value;
+
+  if (activeFilter === "all") {
     return [...battleRecords1.value.legionRankList].sort((a, b) => {
       if (isEditMode.value) {
         // 编辑模式下，按照快照顺序排序
@@ -1991,15 +2106,18 @@ const filteredLegionList = computed(() => {
   }
 
   const filtered = battleRecords1.value.legionRankList.filter((member) => {
+    if (isFriendFoeMode.value) {
+      return getFriendFoe(member) === activeFilter;
+    }
     const memberAlliance = getMemberAlliance(member);
-    if (activeAlliance.value === "空白") {
+    if (activeFilter === "空白") {
       return (
         !member.announcement ||
         member.announcement === 0 ||
         member.announcement === "0"
       );
     }
-    return memberAlliance === activeAlliance.value;
+    return memberAlliance === activeFilter;
   });
 
   return filtered.sort((a, b) => {
@@ -2021,32 +2139,51 @@ const filteredLegionList = computed(() => {
   });
 });
 
+// 当前分类下的分组字段（联盟或敌友）
+const getMemberGroup = (member) =>
+  isFriendFoeMode.value ? getFriendFoe(member) : getMemberAlliance(member);
+
+const groupOrder = computed(() =>
+  isFriendFoeMode.value
+    ? friendFoeOptions.map((option) => option.value)
+    : allianceOptions.map((option) => option.value),
+);
+
+// 结盟沿用绿色、敌对沿用红色
+const getGroupColorIndex = (group) => {
+  if (isFriendFoeMode.value) {
+    return group === "结盟" ? 0 : 2;
+  }
+  const index = allianceOptions.findIndex((option) => option.value === group);
+  return index === -1 ? 5 : index;
+};
+
 const groupedSaltTableData = computed(() => {
   const list = filteredLegionList.value;
   if (!list.length) {
     return [];
   }
 
-  const allianceOrder = allianceOptions.map((option) => option.value);
   const groups = new Map();
 
   list.forEach((member) => {
-    const alliance = getMemberAlliance(member) || "未知联盟";
-    if (!groups.has(alliance)) {
-      groups.set(alliance, []);
+    const group =
+      getMemberGroup(member) || (isFriendFoeMode.value ? "敌对" : "未知联盟");
+    if (!groups.has(group)) {
+      groups.set(group, []);
     }
-    groups.get(alliance).push(member);
+    groups.get(group).push(member);
   });
 
-  const orderedAlliances = [
-    ...allianceOrder.filter((alliance) => groups.has(alliance)),
+  const orderedGroups = [
+    ...groupOrder.value.filter((group) => groups.has(group)),
     ...Array.from(groups.keys()).filter(
-      (alliance) => !allianceOrder.includes(alliance),
+      (group) => !groupOrder.value.includes(group),
     ),
   ];
 
-  const groupedRows = orderedAlliances.flatMap((alliance) => {
-    const members = groups.get(alliance);
+  const groupedRows = orderedGroups.flatMap((group) => {
+    const members = groups.get(group);
     const totalRedQuench = members.reduce((sum, member) => {
       return sum + (Number(member.redQuench) || 0);
     }, 0);
@@ -2056,9 +2193,9 @@ const groupedSaltTableData = computed(() => {
 
     return [
       {
-        id: `group-${alliance}`,
+        id: `group-${group}`,
         __isGroupHeader: true,
-        alliance,
+        alliance: group,
         count: members.length,
         avgRedQuench,
         rank: "",
