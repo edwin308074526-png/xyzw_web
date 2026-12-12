@@ -2660,24 +2660,24 @@ watch(selectedTokenId, (newTokenId, oldTokenId) => {
   padding: 2px 0;
 }
 
-:deep(.lineup-hero-card) {
+.members-data-table :deep(.lineup-hero-card) {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 2px;
+  gap: 1px;
   min-width: 0;
-  padding: 3px 6px;
+  padding: 2px 6px;
   border-radius: 5px;
   background-color: rgba(64, 169, 255, 0.07);
   white-space: nowrap;
 }
 
-:deep(.lineup-card-row) {
+.members-data-table :deep(.lineup-card-row) {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 2px;
-  line-height: 1.35;
+  line-height: 1.25;
   white-space: nowrap;
 }
 
@@ -2719,10 +2719,19 @@ watch(selectedTokenId, (newTokenId, oldTokenId) => {
 
 .members-data-table :deep(.n-data-table-td) {
   vertical-align: middle;
+  padding-top: 6px;
+  padding-bottom: 6px;
 }
 
 .members-data-table :deep(.n-data-table-td:last-child) {
   vertical-align: middle;
+  padding-top: 6px;
+  padding-bottom: 6px;
+}
+
+.members-data-table :deep(.n-data-table-th) {
+  padding-top: 8px;
+  padding-bottom: 8px;
 }
 
 :deep(.lineup-hero) {
