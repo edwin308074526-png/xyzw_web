@@ -92,16 +92,13 @@
         <!-- Own Club (Left) — right edge slants right -->
         <div class="club-info own">
           <div class="club-details">
-            <div class="club-stats club-id-text">
-              ID: {{ battleInfo.ownClub.id }}
-            </div>
             <div class="club-name-row">
               <span class="club-server own-server"
                 >{{ battleInfo.ownClub.serverId }}服</span
               >
               <NAvatar
                 round
-                :size="36"
+                :size="32"
                 :src="battleInfo.ownClub?.logo || '/icons/xiaoyugan.png'"
                 class="club-logo-inline"
               />
@@ -128,16 +125,13 @@
         <!-- Opponent Club (Right) — left edge slants right -->
         <div class="club-info opponent">
           <div class="club-details">
-            <div class="club-stats club-id-text">
-              ID: {{ battleInfo.opponentClub.id }}
-            </div>
             <div class="club-name-row">
               <span class="club-server opp-server"
                 >{{ battleInfo.opponentClub.serverId }}服</span
               >
               <NAvatar
                 round
-                :size="36"
+                :size="32"
                 :src="battleInfo.opponentClub?.logo || '/icons/xiaoyugan.png'"
                 class="club-logo-inline"
               />
@@ -2320,9 +2314,9 @@ watch(selectedTokenId, (newTokenId, oldTokenId) => {
 
 .header-section {
   text-align: center;
-  margin-bottom: 8px;
+  margin-bottom: 6px;
   background: linear-gradient(to bottom, #f0f7ff, #fff);
-  padding: 8px 12px;
+  padding: 6px 12px;
   border-radius: 10px;
   border: 1px solid #d6e8f7;
   flex-shrink: 0;
@@ -2333,7 +2327,7 @@ watch(selectedTokenId, (newTokenId, oldTokenId) => {
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
   gap: 0;
-  margin-bottom: 4px;
+  margin-bottom: 2px;
   width: 100%;
 }
 
@@ -2346,7 +2340,7 @@ watch(selectedTokenId, (newTokenId, oldTokenId) => {
   align-self: stretch;
   justify-content: center;
   width: 100%;
-  min-height: 76px;
+  min-height: 62px;
   box-sizing: border-box;
   overflow: hidden;
 }
@@ -2363,7 +2357,7 @@ watch(selectedTokenId, (newTokenId, oldTokenId) => {
   );
   border: 1px solid rgba(42, 127, 184, 0.3);
   border-radius: 16px 0 0 16px;
-  padding: 6px 20px 6px 12px;
+  padding: 4px 20px 4px 12px;
   box-shadow:
     inset -10px 0 20px rgba(42, 127, 184, 0.22),
     4px 0 14px rgba(42, 127, 184, 0.15);
@@ -2382,7 +2376,7 @@ watch(selectedTokenId, (newTokenId, oldTokenId) => {
   );
   border: 1px solid rgba(193, 84, 79, 0.3);
   border-radius: 0 16px 16px 0;
-  padding: 6px 12px 6px 20px;
+  padding: 4px 12px 4px 20px;
   box-shadow:
     inset 10px 0 20px rgba(193, 84, 79, 0.22),
     -4px 0 14px rgba(193, 84, 79, 0.15);
@@ -2436,13 +2430,13 @@ watch(selectedTokenId, (newTokenId, oldTokenId) => {
 }
 
 .club-name {
-  font-size: 16px;
+  font-size: 15px;
   font-weight: bold;
   color: #2c3e50;
 }
 
 .club-server {
-  font-size: 16px;
+  font-size: 15px;
   font-weight: bold;
   color: #2c3e50;
 }
@@ -2459,12 +2453,7 @@ watch(selectedTokenId, (newTokenId, oldTokenId) => {
   }
 }
 
-/* 分色：ID 和人数/战力行 */
-.club-id-text {
-  color: #7a8b99;
-  font-size: 12px;
-}
-
+/* 分色：人数/战力行 */
 .club-power-text {
   color: #5a7a9a;
 }
