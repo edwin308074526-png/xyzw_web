@@ -85,7 +85,7 @@
 
     <!-- Header Section -->
     <h2 class="main-title" v-if="battleInfo">{{ queryDate }} 蟠桃大会对战</h2>
-    <div class="header-section" v-if="battleInfo">
+    <div class="header-section" v-if="battleInfo" :style="headerSectionStyle">
       <div class="club-vs-container">
         <!-- Own Club (Left) — right edge slants right -->
         <div class="club-info own">
@@ -164,7 +164,11 @@
     </div>
 
     <!-- Data Table -->
-    <div v-else-if="opponentMembers.length > 0" class="members-table">
+    <div
+      v-else-if="opponentMembers.length > 0"
+      class="members-table"
+      ref="membersTableRef"
+    >
       <div class="table-title">
         敌方信息
         <span v-if="battleInfo" class="enroll-count"
@@ -671,7 +675,16 @@ import {
   NTag,
   useMessage,
 } from "naive-ui";
-import { computed, h, onMounted, reactive, ref, watch } from "vue";
+import {
+  computed,
+  h,
+  nextTick,
+  onMounted,
+  onUnmounted,
+  reactive,
+  ref,
+  watch,
+} from "vue";
 import { useTokenStore } from "@/stores/tokenStore";
 import { isSameGameValue } from "@/utils/gameValue.js";
 
@@ -2074,6 +2087,56 @@ const handleExportImage = async () => {
     }
   }
 };
+
+// 表格按内容自适应宽度后，让上方公会VS抬头与表格同宽对齐
+const membersTableRef = ref(null);
+const tableContentWidth = ref(0);
+let tableResizeObserver = null;
+
+const syncTableContentWidth = () => {
+  const tableEl = membersTableRef.value?.querySelector(".n-data-table-table");
+  if (!tableEl) return;
+  const width = tableEl.getBoundingClientRect().width;
+  if (!width) return;
+  tableContentWidth.value = Math.floor(width);
+};
+
+const observeTableWidth = async () => {
+  await nextTick();
+  if (tableResizeObserver) {
+    tableResizeObserver.disconnect();
+    tableResizeObserver = null;
+  }
+  const tableEl = membersTableRef.value?.querySelector(".n-data-table-table");
+  if (!tableEl) {
+    tableContentWidth.value = 0;
+    return;
+  }
+  tableResizeObserver = new ResizeObserver(syncTableContentWidth);
+  tableResizeObserver.observe(tableEl);
+  syncTableContentWidth();
+};
+
+const headerSectionStyle = computed(() =>
+  tableContentWidth.value
+    ? { width: `${tableContentWidth.value}px`, maxWidth: "100%" }
+    : null,
+);
+
+watch(
+  [() => opponentMembers.value.length, loading],
+  () => {
+    observeTableWidth();
+  },
+  { immediate: true },
+);
+
+onUnmounted(() => {
+  if (tableResizeObserver) {
+    tableResizeObserver.disconnect();
+    tableResizeObserver = null;
+  }
+});
 
 onMounted(() => {
   queryDate.value = getLastSunday();
