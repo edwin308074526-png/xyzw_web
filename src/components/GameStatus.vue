@@ -291,34 +291,15 @@
         </n-tabs>
       </div>
 
-      <!-- 蟠桃园信息 样式切换 -->
-      <div
-        class="style-switch-bar"
-        v-if="peachSubTab === 'peach'"
-        style="
-          padding: 0 8px 8px;
-          background: var(--n-color);
-          display: flex;
-          justify-content: center;
-        "
-      >
-        <n-radio-group v-model:value="peachStyle" size="small">
-          <n-radio-button value="style1">样式一</n-radio-button>
-          <n-radio-button value="style2">样式二</n-radio-button>
-        </n-radio-group>
-      </div>
-
       <div class="warrank-full-container" v-if="peachSubTab === 'peachBattle'">
         <PeachBattleRecords />
       </div>
 
       <div
-        class="warrank-full-container"
-        :class="{ 'style2-container': peachStyle === 'style2' }"
+        class="warrank-full-container peach-style2-container"
         v-if="peachSubTab === 'peach'"
       >
-        <PeachInfoV2 v-if="peachStyle === 'style2'" />
-        <PeachInfo v-else />
+        <PeachInfoV2 />
       </div>
     </div>
 
@@ -405,7 +386,6 @@ import GreatRouteRankList from "./Club/GreatRouteRankListPageCard.vue";
 import LegionWarMap from "./Club/LegionWarMap.vue";
 import LegionWarStatistics from "./Club/LegionWarStatistics.vue";
 import PeachBattleRecords from "./Club/PeachBattleRecords.vue";
-import PeachInfo from "./Club/PeachInfo.vue";
 import PeachInfoV2 from "./Club/PeachInfoV2.vue";
 import BossTower from "./Tower/BossTower.vue";
 import TowerStatus from "./Tower/TowerStatus.vue";
@@ -425,17 +405,13 @@ const saltFieldSubTab = ref("warrank");
 const peachSubTab = ref("peach");
 const rankSubTab = ref("serverrank");
 
-// 盐场匹配信息详情 / 蟠桃园信息 界面样式选择（style1=原有样式，style2=移植样式，style3=样式二+敌友分类）
+// 盐场匹配信息详情界面样式选择（style1=原有样式，style2=移植样式，style3=样式二+敌友分类）
 const warrankStyle = ref(
   localStorage.getItem("club_warrank_style") || "style1",
 );
-const peachStyle = ref(localStorage.getItem("peach_info_style") || "style1");
 
 watch(warrankStyle, (newStyle) => {
   localStorage.setItem("club_warrank_style", newStyle);
-});
-watch(peachStyle, (newStyle) => {
-  localStorage.setItem("peach_info_style", newStyle);
 });
 
 // 活动开放时间：仅周一到周三可参与
@@ -733,6 +709,14 @@ onUnmounted(() => {
     height: calc(100vh - 180px);
     min-height: 500px;
   }
+}
+
+/* 蟠桃园样式二：高度随内容展开，完整展示表格，不做内部滚动 */
+.warrank-full-container.peach-style2-container {
+  height: auto;
+  min-height: 0;
+  overflow: visible;
+  padding-bottom: var(--spacing-md);
 }
 
 /* 样式二（移植版）容器尺寸，不影响样式一 */

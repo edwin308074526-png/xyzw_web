@@ -2133,11 +2133,11 @@ watch(selectedTokenId, (newTokenId, oldTokenId) => {
   border-radius: 8px;
   padding: 16px;
   min-height: 400px;
-  height: 100%;
+  height: auto;
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
-  overflow: hidden;
+  overflow: visible;
   /* flex 子项默认 min-width:auto，会被 1400px 的表格内容撑宽，这里显式压回去 */
   min-width: 0;
   max-width: 100%;
@@ -2534,8 +2534,8 @@ watch(selectedTokenId, (newTokenId, oldTokenId) => {
 
 .members-table {
   margin-top: 20px;
-  flex: 1;
-  overflow: hidden;
+  flex: none;
+  overflow: visible;
   /* Use NDataTable's scroll or auto here */
   display: flex;
   flex-direction: column;
@@ -2589,7 +2589,7 @@ watch(selectedTokenId, (newTokenId, oldTokenId) => {
 }
 
 :deep(.n-data-table) {
-  height: 100%;
+  height: auto;
 }
 
 :deep(.n-data-table .n-data-table-th) {
