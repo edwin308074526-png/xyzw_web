@@ -2030,12 +2030,19 @@ const handleExportImage = async () => {
   try {
     message.loading("正在生成图片，请稍候...");
 
-    // 表格真实内容宽度（min-width 已从 CSS 移除，靠 scrollWidth 拿）
-    const tableWidth = tableContainer
-      ? Math.max(tableContainer.scrollWidth, bodyEl?.scrollWidth || 0, 1400)
-      : 1400;
+    // 表格真实内容宽度：表格已按内容自适应，取其自身宽度，避免导出图右侧留白
+    const tableEl = root.querySelector(".n-data-table-table");
+    const tableWidth = tableEl
+      ? Math.ceil(tableEl.getBoundingClientRect().width)
+      : Math.ceil(
+          Math.max(
+            tableContainer?.scrollWidth || 0,
+            bodyEl?.scrollWidth || 0,
+            0,
+          ),
+        );
     // 卡片左右各 16px padding
-    const exportWidth = Math.ceil(tableWidth) + 32;
+    const exportWidth = (tableWidth || 1200) + 32;
 
     // 导出期间放开所有横向/纵向限制，让内容完整展开
     root.classList.add("exporting-image");
