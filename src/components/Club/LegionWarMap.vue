@@ -148,7 +148,7 @@
                     }"
                   >
                     <div class="rank-badge">
-                      {{ sortedLegions.indexOf(legion) + 1 }}
+                      {{ legion.rank }}
                     </div>
                     <div class="legion-info">
                       <div class="legion-name" :title="legion.name">
@@ -390,9 +390,10 @@ const friendFoeGroups = computed(() => {
   };
   const map = getFriendFoeMap();
 
-  sortedLegions.value.forEach((legion) => {
+  sortedLegions.value.forEach((legion, index) => {
     const friendFoe = getLegionFriendFoe(legion, map);
-    groups[friendFoe].push({ ...legion, friendFoe });
+    // 按红数量排行（sortedLegions 已按红数降序）
+    groups[friendFoe].push({ ...legion, friendFoe, rank: index + 1 });
   });
 
   return groups;
