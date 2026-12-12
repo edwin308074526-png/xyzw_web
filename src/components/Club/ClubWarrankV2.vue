@@ -867,12 +867,14 @@ const friendFoeOptions = [
   { label: "结盟", value: "结盟" },
   { label: "敌对", value: "敌对" },
 ];
+// 分组顺序：已标记的分类在前，未标记的排在最后
+const friendFoeGroupOrder = ["结盟", "敌对", "未标记"];
 const isFriendFoeMode = computed(() => props.friendlyFoe);
 const activeFriendFoe = ref("all");
 const friendFoeMap = ref({});
 // 按查询日期分别保存敌友标记
 const friendFoeStorageKey = computed(
-  () => `club_warrank_friend_foe_${inputDate1.value}`,
+  () => `club_warrank_friend_foe_v2_${inputDate1.value}`,
 );
 
 const loadFriendFoeMap = () => {
@@ -902,8 +904,8 @@ watch(
   { deep: true },
 );
 
-// 未标记的俱乐部默认视为敌对
-const getFriendFoe = (member) => friendFoeMap.value[member.id] || "敌对";
+// 未标记的俱乐部返回空值，由「未标记」分组承接
+const getFriendFoe = (member) => friendFoeMap.value[member.id] || "";
 
 const setFriendFoe = (member, value) => {
   friendFoeMap.value = { ...friendFoeMap.value, [member.id]: value };
@@ -916,7 +918,7 @@ const getFriendFoeCount = (type) => {
   ).length;
 };
 
-// 数据加载后补齐敌友默认值，保证下拉框与分类一致
+// 数据加载后仅将本俱乐部默认标记为结盟，其他俱乐部保持未标记
 watch(
   () => battleRecords1.value?.legionRankList,
   (list) => {
@@ -924,8 +926,8 @@ watch(
     const next = { ...friendFoeMap.value };
     let changed = false;
     list.forEach((member) => {
-      if (!next[member.id]) {
-        next[member.id] = "敌对";
+      if (!next[member.id] && isCurrentAccountClub(member)) {
+        next[member.id] = "结盟";
         changed = true;
       }
     });
@@ -1361,6 +1363,7 @@ const saltTableColumns = [
       if (props.friendlyFoe) {
         return h(NSelect, {
           value: getFriendFoe(row),
+          placeholder: "未标记",
           options: friendFoeOptions,
           size: "small",
           style: { width: "82px" },
@@ -2145,14 +2148,16 @@ const getMemberGroup = (member) =>
 
 const groupOrder = computed(() =>
   isFriendFoeMode.value
-    ? friendFoeOptions.map((option) => option.value)
+    ? friendFoeGroupOrder
     : allianceOptions.map((option) => option.value),
 );
 
-// 结盟沿用绿色、敌对沿用红色
+// 结盟沿用绿色、敌对沿用红色，未标记使用中性色
 const getGroupColorIndex = (group) => {
   if (isFriendFoeMode.value) {
-    return group === "结盟" ? 0 : 2;
+    if (group === "结盟") return 0;
+    if (group === "敌对") return 2;
+    return 5;
   }
   const index = allianceOptions.findIndex((option) => option.value === group);
   return index === -1 ? 5 : index;
@@ -2168,7 +2173,8 @@ const groupedSaltTableData = computed(() => {
 
   list.forEach((member) => {
     const group =
-      getMemberGroup(member) || (isFriendFoeMode.value ? "敌对" : "未知联盟");
+      getMemberGroup(member) ||
+      (isFriendFoeMode.value ? "未标记" : "未知联盟");
     if (!groups.has(group)) {
       groups.set(group, []);
     }
