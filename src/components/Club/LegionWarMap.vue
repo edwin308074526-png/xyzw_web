@@ -127,19 +127,25 @@
           >
             <div class="legion-list">
               <template
-                v-for="(group, groupName) in allianceGroups"
+                v-for="(group, groupName) in friendFoeGroups"
                 :key="groupName"
               >
                 <div v-if="group.length > 0" class="alliance-group">
                   <div class="group-header">
-                    <span class="group-name">{{ groupName }}</span>
+                    <span
+                      class="group-name"
+                      :style="{ color: getFriendFoeColor(groupName) }"
+                      >{{ groupName }}</span
+                    >
                     <span class="group-count">({{ group.length }})</span>
                   </div>
                   <div
                     v-for="legion in group"
                     :key="legion.id"
                     class="legion-item"
-                    :style="{ borderLeftColor: legion.color }"
+                    :style="{
+                      borderLeftColor: getFriendFoeColor(legion.friendFoe),
+                    }"
                   >
                     <div class="rank-badge">
                       {{ sortedLegions.indexOf(legion) + 1 }}
@@ -177,7 +183,7 @@ import { storeToRefs } from "pinia";
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from "vue";
 import { useLegionWarStore } from "@/stores/legionWarStore";
 import { useTokenStore } from "@/stores/tokenStore";
-import { isLegionWarAccessible } from "@/utils/clubBattleUtils";
+import { getLastSaturday, isLegionWarAccessible } from "@/utils/clubBattleUtils";
 import { allianceincludes } from "@/utils/clubWarrankUtils";
 import { getCurrentTimeByFormat } from "@/utils/DateTimeUtils";
 import { HexGraph, roadPointList } from "@/utils/legionWar";
@@ -312,32 +318,45 @@ watch(isConnected, (newVal) => {
   }
 });
 
-// 获取联盟分组的列表
-const allianceGroups = computed(() => {
-  const groups = {};
+// 敌友标记（与样式三共用本地存储，按最近周六归档）
+const FRIEND_FOE_STORAGE_PREFIX = "club_warrank_friend_foe_v2_";
+const friendFoeColors = {
+  结盟: "#18a058",
+  敌对: "#d03050",
+  未标记: "#9ca3af",
+};
 
-  // 初始化分组
-  const allianceTypes = [
-    "大联盟",
-    "梦盟",
-    "正义联盟",
-    "龙盟",
-    "曦盟",
-    "未知联盟",
-  ];
-  allianceTypes.forEach((type) => {
-    groups[type] = [];
-  });
+const getFriendFoeMap = () => {
+  try {
+    const stored = localStorage.getItem(
+      `${FRIEND_FOE_STORAGE_PREFIX}${getLastSaturday()}`,
+    );
+    return stored ? JSON.parse(stored) : {};
+  } catch {
+    return {};
+  }
+};
 
-  // 分配俱乐部到对应分组
+const getLegionFriendFoe = (legion, map = getFriendFoeMap()) => {
+  const value = map[legion.id] ?? map[legion.legionId];
+  return friendFoeColors[value] ? value : "未标记";
+};
+
+const getFriendFoeColor = (friendFoe) =>
+  friendFoeColors[friendFoe] || friendFoeColors["未标记"];
+
+// 按敌友分组展示俱乐部列表：结盟 → 敌对 → 未标记
+const friendFoeGroups = computed(() => {
+  const groups = {
+    结盟: [],
+    敌对: [],
+    未标记: [],
+  };
+  const map = getFriendFoeMap();
+
   sortedLegions.value.forEach((legion) => {
-    const alliance = legion.alliance;
-    if (groups[alliance]) {
-      groups[alliance].push(legion);
-    } else {
-      // 如果有其他未定义的类型，归入未知
-      groups["未知联盟"].push(legion);
-    }
+    const friendFoe = getLegionFriendFoe(legion, map);
+    groups[friendFoe].push({ ...legion, friendFoe });
   });
 
   return groups;
@@ -418,16 +437,6 @@ const drawHexagon = (x, y, color) => {
   ctx.strokeStyle = "#ffffff"; // 白色边框
   ctx.lineWidth = 1;
   ctx.stroke();
-};
-
-// 联盟颜色映射
-const allianceColors = {
-  大联盟: "#667eea", // var(--primary-color)
-  梦盟: "#18a058", // var(--success-color)
-  正义联盟: "#2080f0", // var(--info-color)
-  龙盟: "#d03050", // var(--error-color)
-  曦盟: "#9c27b0", // 紫色
-  未知联盟: "#f5a623", // var(--warning-color)
 };
 
 // 绘制文字
@@ -574,6 +583,7 @@ const drawCanvasContent = () => {
 
   // 绘制俱乐部名称 (独立逻辑)
   if (validData.value && validData.value.legionInfo) {
+    const friendFoeMap = getFriendFoeMap();
     Object.values(validData.value.legionInfo).forEach((legion) => {
       // 必须有大本营坐标
       if (legion.strongholdId) {
@@ -590,13 +600,8 @@ const drawCanvasContent = () => {
           const sidStr = `【${legion.serverId}】`;
           const nameStr = `${sidStr}${legion.name}`;
 
-          // 获取联盟信息
-          const detail = legionDetails.value[legion.id] || {};
-          const alliance = detail.announcement
-            ? allianceincludes(detail.announcement)
-            : "未知联盟";
-          const allianceColor =
-            allianceColors[alliance] || allianceColors["未知联盟"];
+          // 按敌友标记着色：结盟绿色、敌对红色、未标记灰色
+          const friendFoe = getLegionFriendFoe(legion, friendFoeMap);
 
           // 绘制背景和文字
           ctx.font = "bold 12px Microsoft Yahei";
@@ -607,7 +612,7 @@ const drawCanvasContent = () => {
           const bgY = y - 32;
           const bgWidth = textWidth + padding;
 
-          ctx.fillStyle = allianceColor;
+          ctx.fillStyle = getFriendFoeColor(friendFoe);
 
           const r = 4;
           ctx.beginPath();
