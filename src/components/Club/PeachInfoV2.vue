@@ -1,6 +1,6 @@
 <template>
   <div class="peach-info-card" ref="exportDom">
-    <div class="toolbar">
+    <div class="toolbar" :style="contentBlockStyle">
       <div class="left">
         <span class="title">查询日期:</span>
         <div class="peach-date-dropdown">
@@ -84,8 +84,10 @@
     </div>
 
     <!-- Header Section -->
-    <h2 class="main-title" v-if="battleInfo">{{ queryDate }} 蟠桃大会对战</h2>
-    <div class="header-section" v-if="battleInfo" :style="headerSectionStyle">
+    <h2 class="main-title" v-if="battleInfo" :style="contentBlockStyle">
+      {{ queryDate }} 蟠桃大会对战
+    </h2>
+    <div class="header-section" v-if="battleInfo" :style="contentBlockStyle">
       <div class="club-vs-container">
         <!-- Own Club (Left) — right edge slants right -->
         <div class="club-info own">
@@ -168,6 +170,7 @@
       v-else-if="opponentMembers.length > 0"
       class="members-table"
       ref="membersTableRef"
+      :style="contentBlockStyle"
     >
       <div class="table-title">
         敌方信息
@@ -2106,7 +2109,7 @@ const syncTableContentWidth = () => {
   if (!tableEl) return;
   const width = tableEl.getBoundingClientRect().width;
   if (!width) return;
-  tableContentWidth.value = Math.floor(width);
+  tableContentWidth.value = Math.ceil(width);
 };
 
 const observeTableWidth = async () => {
@@ -2125,9 +2128,15 @@ const observeTableWidth = async () => {
   syncTableContentWidth();
 };
 
-const headerSectionStyle = computed(() =>
+// 内容块（工具栏 / 标题 / 公会VS / 表格）统一按表格内容宽度在页面中居中
+const contentBlockStyle = computed(() =>
   tableContentWidth.value
-    ? { width: `${tableContentWidth.value}px`, maxWidth: "100%" }
+    ? {
+        width: `${tableContentWidth.value}px`,
+        maxWidth: "100%",
+        marginLeft: "auto",
+        marginRight: "auto",
+      }
     : null,
 );
 
