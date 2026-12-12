@@ -2221,7 +2221,7 @@ watch(selectedTokenId, (newTokenId, oldTokenId) => {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 16px;
+  margin-bottom: 8px;
   padding: 0 8px;
   flex-shrink: 0;
 
@@ -2321,17 +2321,17 @@ watch(selectedTokenId, (newTokenId, oldTokenId) => {
 
 .main-title {
   text-align: center;
-  margin: 0 0 16px 0;
-  font-size: 20px;
+  margin: 0 0 8px 0;
+  font-size: 18px;
   font-weight: bold;
   color: #333;
 }
 
 .header-section {
   text-align: center;
-  margin-bottom: 20px;
+  margin-bottom: 12px;
   background: linear-gradient(to bottom, #f0f7ff, #fff);
-  padding: 16px;
+  padding: 10px 14px;
   border-radius: 12px;
   border: 1px solid #d6e8f7;
   flex-shrink: 0;
@@ -2342,7 +2342,7 @@ watch(selectedTokenId, (newTokenId, oldTokenId) => {
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
   gap: 0;
-  margin-bottom: 10px;
+  margin-bottom: 6px;
   width: 100%;
 }
 
@@ -2350,12 +2350,12 @@ watch(selectedTokenId, (newTokenId, oldTokenId) => {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
+  gap: 4px;
   /* 两侧卡片等高：让内容撑满 grid 格 */
   align-self: stretch;
   justify-content: center;
   width: 100%;
-  min-height: 124px;
+  min-height: 92px;
   box-sizing: border-box;
   overflow: hidden;
 }
@@ -2372,7 +2372,7 @@ watch(selectedTokenId, (newTokenId, oldTokenId) => {
   );
   border: 1px solid rgba(42, 127, 184, 0.3);
   border-radius: 20px 0 0 20px;
-  padding: 14px 28px 14px 18px;
+  padding: 8px 22px 8px 14px;
   box-shadow:
     inset -10px 0 20px rgba(42, 127, 184, 0.22),
     4px 0 14px rgba(42, 127, 184, 0.15);
@@ -2391,7 +2391,7 @@ watch(selectedTokenId, (newTokenId, oldTokenId) => {
   );
   border: 1px solid rgba(193, 84, 79, 0.3);
   border-radius: 0 20px 20px 0;
-  padding: 14px 18px 14px 28px;
+  padding: 8px 14px 8px 22px;
   box-shadow:
     inset 10px 0 20px rgba(193, 84, 79, 0.22),
     -4px 0 14px rgba(193, 84, 79, 0.15);
@@ -2445,13 +2445,13 @@ watch(selectedTokenId, (newTokenId, oldTokenId) => {
 }
 
 .club-name {
-  font-size: 18px;
+  font-size: 16px;
   font-weight: bold;
   color: #2c3e50;
 }
 
 .club-server {
-  font-size: 18px;
+  font-size: 16px;
   font-weight: bold;
   color: #2c3e50;
 }
@@ -2464,7 +2464,7 @@ watch(selectedTokenId, (newTokenId, oldTokenId) => {
     white-space: pre-wrap;
     word-break: break-all;
     max-width: 300px;
-    line-height: 1.5;
+    line-height: 1.35;
   }
 }
 
@@ -2503,8 +2503,8 @@ watch(selectedTokenId, (newTokenId, oldTokenId) => {
   position: relative;
   z-index: 10;
   /* 圆形底盘 */
-  width: 68px;
-  height: 68px;
+  width: 56px;
+  height: 56px;
   border-radius: 50%;
   background: linear-gradient(
     135deg,
@@ -2546,7 +2546,7 @@ watch(selectedTokenId, (newTokenId, oldTokenId) => {
 
 .vs-v {
   color: #e8f4ff;
-  font-size: 30px;
+  font-size: 24px;
   text-shadow:
     0 0 8px rgba(255, 255, 255, 0.6),
     1px 2px 4px rgba(0, 0, 0, 0.4);
@@ -2555,7 +2555,7 @@ watch(selectedTokenId, (newTokenId, oldTokenId) => {
 
 .vs-s {
   color: #ffe8e8;
-  font-size: 30px;
+  font-size: 24px;
   text-shadow:
     0 0 8px rgba(255, 200, 200, 0.6),
     1px 2px 4px rgba(0, 0, 0, 0.4);
@@ -2578,7 +2578,7 @@ watch(selectedTokenId, (newTokenId, oldTokenId) => {
 }
 
 .members-table {
-  margin-top: 20px;
+  margin-top: 10px;
   flex: none;
   overflow: visible;
   /* Use NDataTable's scroll or auto here */
@@ -2606,7 +2606,7 @@ watch(selectedTokenId, (newTokenId, oldTokenId) => {
   font-size: 16px;
   font-weight: bold;
   color: #333;
-  margin-bottom: 10px;
+  margin-bottom: 6px;
   padding-left: 8px;
   border-left: 4px solid #1890ff;
 }
@@ -2615,8 +2615,8 @@ watch(selectedTokenId, (newTokenId, oldTokenId) => {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 6px;
-  margin-bottom: 10px;
+  gap: 4px;
+  margin-bottom: 6px;
   padding-left: 12px;
 }
 
@@ -2770,23 +2770,23 @@ watch(selectedTokenId, (newTokenId, oldTokenId) => {
 
 .members-data-table :deep(.n-data-table-td) {
   vertical-align: middle;
-  padding-top: 6px;
-  padding-bottom: 6px;
+  padding-top: 4px;
+  padding-bottom: 4px;
   padding-left: 8px;
   padding-right: 8px;
 }
 
 .members-data-table :deep(.n-data-table-td:last-child) {
   vertical-align: middle;
-  padding-top: 6px;
-  padding-bottom: 6px;
+  padding-top: 4px;
+  padding-bottom: 4px;
   padding-left: 8px;
   padding-right: 8px;
 }
 
 .members-data-table :deep(.n-data-table-th) {
-  padding-top: 8px;
-  padding-bottom: 8px;
+  padding-top: 6px;
+  padding-bottom: 6px;
   padding-left: 8px;
   padding-right: 8px;
 }
