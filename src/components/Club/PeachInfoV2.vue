@@ -193,7 +193,7 @@
         :bordered="false"
         size="small"
         striped
-        :scroll-x="1400"
+        :scroll-x="1260"
         class="members-data-table"
       />
     </div>
@@ -1731,46 +1731,6 @@ const columns = [
         { color: colorProps, size: "small", bordered: false },
         { default: () => type },
       );
-    },
-  },
-  {
-    title: "战斗模拟5次",
-    key: "battleSim",
-    width: 140,
-    align: "center",
-    titleAlign: "center",
-    render: (row) => {
-      const sim = battleSimResults.value[row.id];
-      if (!sim)
-        return h("span", { style: { color: "#ccc", fontSize: "12px" } }, "—");
-      if (sim.status === "pending")
-        return h(
-          "span",
-          { style: { color: "#aaa", fontSize: "12px" } },
-          "等待中",
-        );
-      if (sim.status === "fighting")
-        return h(
-          "span",
-          { style: { color: "#1890ff", fontSize: "12px" } },
-          "战斗中…",
-        );
-      if (sim.status === "timeout")
-        return h("span", { class: "sim-timeout" }, "超时异常");
-      // done
-      if (sim.winRate === 0) {
-        return h("span", { class: "sim-result sim-lose" }, "胜率：0%");
-      }
-      const parts = [
-        h("span", { class: "sim-win-rate" }, `胜率：${sim.winRate}%`),
-      ];
-      if (sim.fullWinRate > 0) {
-        parts.push(h("span", { class: "sim-sep" }, " "));
-        parts.push(
-          h("span", { class: "sim-full-rate" }, `满编：${sim.fullWinRate}%`),
-        );
-      }
-      return h("span", { class: "sim-result" }, parts);
     },
   },
 ];
