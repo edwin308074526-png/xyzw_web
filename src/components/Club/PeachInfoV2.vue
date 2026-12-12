@@ -1637,7 +1637,8 @@ const columns = [
     title: "阵容(红数)[四圣等级]",
     key: "lineup",
     width: null,
-    align: "left",
+    align: "center",
+    titleAlign: "center",
     render: (row) => {
       const heroes = row.heroList || [];
       if (!heroes.length) return h("span", { class: "lineup-cell" }, "—");
@@ -2693,6 +2694,11 @@ watch(selectedTokenId, (newTokenId, oldTokenId) => {
   align-items: stretch;
   gap: 3px;
   padding: 2px 0;
+}
+
+/* 阵容列整组卡片在单元格内居中 */
+.members-data-table :deep(.lineup-card-list) {
+  justify-content: center;
 }
 
 .members-data-table :deep(.lineup-hero-card) {
