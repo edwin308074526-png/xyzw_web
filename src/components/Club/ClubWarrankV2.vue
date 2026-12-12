@@ -841,6 +841,65 @@ const statCalendarOpen = ref(false);
 const statCalendarMonth = ref(inputDate1.value.slice(0, 7));
 const statCalendarWeekdays = ["日", "一", "二", "三", "四", "五", "六"];
 
+// 盐场匹配数据缓存：再次打开时直接展示上次获取的数据，点击刷新才重新获取
+const BATTLE_RECORDS_CACHE_PREFIX = "club_warrank_cache_v1_";
+
+const getBattleRecordsCacheKey = (tokenId) =>
+  `${BATTLE_RECORDS_CACHE_PREFIX}${tokenId}`;
+
+const saveBattleRecordsCache = () => {
+  const tokenId = selectedTokenId.value;
+  if (!tokenId || !battleRecords1.value) return;
+
+  try {
+    sessionStorage.setItem(
+      getBattleRecordsCacheKey(tokenId),
+      JSON.stringify({
+        date: inputDate1.value,
+        queryDate: queryDate.value,
+        fetchTime: saltFetchStartTime.value?.toISOString() || null,
+        scoreShow: ScoreShow.value,
+        battleRecords: battleRecords1.value,
+        currentClubInfo: currentClubInfo.value,
+      }),
+    );
+  } catch (error) {
+    console.warn("缓存盐场匹配数据失败:", error);
+  }
+};
+
+const restoreBattleRecordsCache = () => {
+  const tokenId = selectedTokenId.value;
+  if (!tokenId) return false;
+
+  try {
+    const raw = sessionStorage.getItem(getBattleRecordsCacheKey(tokenId));
+    if (!raw) return false;
+
+    const cache = JSON.parse(raw);
+    if (cache.date !== inputDate1.value || !cache.battleRecords) return false;
+
+    battleRecords1.value = cache.battleRecords;
+    currentClubInfo.value = cache.currentClubInfo || null;
+    queryDate.value = cache.queryDate || formatTimestamp1(inputDate1.value);
+    saltFetchStartTime.value = cache.fetchTime
+      ? new Date(cache.fetchTime)
+      : new Date();
+    ScoreShow.value = cache.scoreShow ?? 1;
+    return true;
+  } catch (error) {
+    console.warn("读取盐场匹配数据缓存失败:", error);
+    return false;
+  }
+};
+
+// 获取成功后写入缓存，刷新按钮重新获取后会覆盖缓存
+watch(battleRecords1, (records) => {
+  if (records) {
+    saveBattleRecordsCache();
+  }
+});
+
 // 新增联盟筛选功�?
 const activeAlliance = ref("all");
 // 排序模式：manual-手动/默认，redQuench-红淬，score-积分
@@ -3020,8 +3079,10 @@ defineExpose({
   fetchBattleRecords1,
 });
 
-// Inline 模式：挂载后自动拉取
+// Inline 模式：优先展示上次获取的数据，无缓存时再拉取
 onMounted(() => {
+  if (restoreBattleRecordsCache()) return;
+
   fetchCurrentClubInfo();
   fetchBattleRecords1();
 });
