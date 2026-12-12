@@ -172,15 +172,6 @@
       ref="membersTableRef"
       :style="contentBlockStyle"
     >
-      <div class="table-title">
-        敌方信息
-        <span v-if="battleInfo" class="enroll-count"
-          >「 报名：{{ battleInfo.opponentClub.enrolledCount }} / 已加载：{{
-            opponentMembers.length
-          }}
-          」</span
-        >
-      </div>
       <div v-if="lineupStats.length" class="lineup-stats">
         <span class="lineup-stats-label">阵容统计：</span>
         <NTag
@@ -2602,15 +2593,6 @@ watch(selectedTokenId, (newTokenId, oldTokenId) => {
   max-width: 100%;
 }
 
-.table-title {
-  font-size: 15px;
-  font-weight: bold;
-  color: #333;
-  margin-bottom: 4px;
-  padding-left: 8px;
-  border-left: 4px solid #1890ff;
-}
-
 .lineup-stats {
   display: flex;
   align-items: center;
@@ -2618,13 +2600,6 @@ watch(selectedTokenId, (newTokenId, oldTokenId) => {
   gap: 4px;
   margin-bottom: 4px;
   padding-left: 12px;
-}
-
-.enroll-count {
-  font-size: 14px;
-  font-weight: normal;
-  color: #666;
-  margin-left: 6px;
 }
 
 .lineup-stats-label {
