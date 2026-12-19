@@ -787,7 +787,7 @@ import {
   NSelect,
   useMessage,
 } from "naive-ui";
-import { computed, onMounted, reactive, ref, watch } from "vue";
+import { computed, nextTick, onMounted, reactive, ref, watch } from "vue";
 import { useTokenStore } from "@/stores/tokenStore";
 import { formatTimestamp1, getLastSaturday } from "@/utils/clubBattleUtils";
 import {
@@ -933,6 +933,8 @@ const friendFoeGroupOrder = ["结盟", "敌对", "未标记"];
 const isFriendFoeMode = computed(() => props.friendlyFoe);
 const activeFriendFoe = ref("all");
 const friendFoeMap = ref({});
+// 导出图片期间把敌友列切换为纯文本标签
+const isExporting = ref(false);
 // 按查询日期分别保存敌友标记
 const friendFoeStorageKey = computed(
   () => `club_warrank_friend_foe_v2_${inputDate1.value}`,
@@ -1426,8 +1428,26 @@ const saltTableColumns = [
     render: (row) => {
       if (row.__isGroupHeader || row.__isFetchTimeFooter) return null;
       if (props.friendlyFoe) {
+        const friendFoe = getFriendFoe(row);
+        // 导出图片时用纯文本标签替代下拉框，避免截图里出现选择控件
+        if (isExporting.value) {
+          return h(
+            "span",
+            {
+              class: [
+                "salt-friend-foe-tag",
+                friendFoe === "结盟"
+                  ? "is-friend"
+                  : friendFoe === "敌对"
+                    ? "is-foe"
+                    : "is-none",
+              ],
+            },
+            friendFoe ? friendFoeLabel(friendFoe) : "未标记",
+          );
+        }
         return h(NSelect, {
-          value: getFriendFoe(row),
+          value: friendFoe,
           placeholder: "未标记",
           options: friendFoeOptions,
           size: "small",
@@ -2980,6 +3000,9 @@ const exportToImage = async () => {
 
   try {
     exportDom.value.classList.add("salt-image-exporting");
+    // 敌友列换成文本标签后再截图
+    isExporting.value = true;
+    await nextTick();
 
     const exportWidth = 1380;
 
@@ -3037,6 +3060,7 @@ const exportToImage = async () => {
     alert("导出图片失败，请重试");
   } finally {
     exportDom.value.classList.remove("salt-image-exporting");
+    isExporting.value = false;
     originalNodeState.forEach(
       ({
         node,
@@ -4785,6 +4809,39 @@ watch(selectedTokenId, (newTokenId, oldTokenId) => {
     line-height: 1;
     text-align: center;
     white-space: nowrap;
+  }
+
+  :deep(.salt-friend-foe-tag) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 56px;
+    height: 24px;
+    padding: 0 8px;
+    border-radius: 6px;
+    border: 1px solid transparent;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  :deep(.salt-friend-foe-tag.is-friend) {
+    background: rgba(24, 160, 88, 0.15);
+    border-color: rgba(24, 160, 88, 0.25);
+    color: #18a058;
+  }
+
+  :deep(.salt-friend-foe-tag.is-foe) {
+    background: rgba(208, 48, 80, 0.12);
+    border-color: rgba(208, 48, 80, 0.25);
+    color: #d03050;
+  }
+
+  :deep(.salt-friend-foe-tag.is-none) {
+    background: #f3f4f6;
+    border-color: #e5e7eb;
+    color: #9ca3af;
   }
 
   :deep(.salt-club-name-cell) {
