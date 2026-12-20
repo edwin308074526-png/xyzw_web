@@ -130,7 +130,11 @@
                 v-for="(group, groupName) in friendFoeGroups"
                 :key="groupName"
               >
-                <div v-if="group.length > 0" class="alliance-group">
+                <div
+                  v-if="group.length > 0"
+                  class="alliance-group"
+                  :style="{ flexGrow: group.length }"
+                >
                   <div class="group-header">
                     <span
                       class="group-name"
@@ -1194,8 +1198,11 @@ onUnmounted(() => {
 
         .legion-list {
           flex: 1;
+          min-height: 0;
           overflow-y: auto;
           padding: 8px;
+          display: flex;
+          flex-direction: column;
 
           .legion-item {
             display: flex;
@@ -1206,7 +1213,9 @@ onUnmounted(() => {
             border-radius: 4px;
             border-left: 4px solid transparent;
             transition: all 0.2s;
-            height: 32px; /* 进一步减小固定高度 */
+            flex: 1 1 32px;
+            min-height: 32px;
+            max-height: 56px;
 
             &:hover {
               background: #f0f0f0;
@@ -1272,11 +1281,19 @@ onUnmounted(() => {
           }
 
           .alliance-group {
+            display: flex;
+            flex-direction: column;
+            flex: 0 0 auto;
             margin-bottom: 4px; /* 进一步减小分组间距 */
+
+            &:last-child {
+              margin-bottom: 0;
+            }
 
             .group-header {
               display: flex;
               align-items: center;
+              flex-shrink: 0;
               padding: 2px 4px; /* 进一步减小标题内边距 */
               margin-bottom: 2px;
 
