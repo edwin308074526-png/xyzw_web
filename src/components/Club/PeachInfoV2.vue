@@ -111,6 +111,9 @@
               {{ battleInfo.ownClub.quenchNum }}红 |
               {{ formatPower(battleInfo.ownClub.power) }}
             </div>
+            <div class="club-stats announcement club-announce-text">
+              {{ battleInfo.ownClub.announcement }}
+            </div>
           </div>
         </div>
 
@@ -140,6 +143,9 @@
               {{ battleInfo.opponentClub.memberCount }}人 |
               {{ battleInfo.opponentClub.quenchNum }}红 |
               {{ formatPower(battleInfo.opponentClub.power) }}
+            </div>
+            <div class="club-stats announcement club-announce-text">
+              {{ battleInfo.opponentClub.announcement }}
             </div>
           </div>
         </div>
@@ -2438,6 +2444,18 @@ watch(selectedTokenId, (newTokenId, oldTokenId) => {
 .club-stats {
   font-size: 14px;
   color: #5a7a9a;
+
+  &.announcement {
+    white-space: pre-wrap;
+    word-break: break-all;
+    max-width: 300px;
+    line-height: 1.25;
+  }
+}
+
+.club-announce-text {
+  color: #8a9aaa;
+  font-size: 12px;
 }
 
 /* 分色：人数/战力行 */
