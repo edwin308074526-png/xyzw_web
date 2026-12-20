@@ -494,17 +494,17 @@ const drawText = (x, y, text, color = "#fff", fontSize = 10) => {
 
 // 在建筑上方绘制圆角文字标签（俱乐部标记与四圣祝福标记共用同一套样式）
 const drawLabelAbove = (x, y, text, bgColor) => {
-  ctx.font = "bold 12px Microsoft Yahei";
+  ctx.font = "bold 14px Microsoft Yahei";
   const textWidth = ctx.measureText(text).width;
-  const padding = 10;
-  const height = 24;
+  const padding = 12;
+  const height = 28;
   const bgX = x - textWidth / 2 - padding / 2;
   // 标签紧贴六边形顶部上方，避免方块放大后与标签重叠
   const bgY = y - hexHeight / 2 - height - 2;
   const bgWidth = textWidth + padding;
 
   ctx.fillStyle = bgColor;
-  const r = 4;
+  const r = 5;
   ctx.beginPath();
   ctx.moveTo(bgX + r, bgY);
   ctx.arcTo(bgX + bgWidth, bgY, bgX + bgWidth, bgY + height, r);
@@ -514,7 +514,7 @@ const drawLabelAbove = (x, y, text, bgColor) => {
   ctx.closePath();
   ctx.fill();
 
-  drawText(x, bgY + height / 2, text, "#fff", 12);
+  drawText(x, bgY + height / 2, text, "#fff", 14);
 };
 
 // 将各种格式的建筑标识归一化为 "列_行" 坐标
@@ -784,9 +784,9 @@ const drawCanvasContent = () => {
 
       // 四圣祝福建筑中间显示“圣”；其余只保留本/城/核，不再显示大/中/小
       if (isBlessingBuilding) {
-        drawText(x, y, "圣", "#fff", 12);
+        drawText(x, y, "圣", "#fff", 14);
       } else if ([4, 5, 6].includes(node.type)) {
-        drawText(x, y, typeLabel(node.type), "#fff", 12);
+        drawText(x, y, typeLabel(node.type), "#fff", 14);
       }
     }
   });
@@ -833,7 +833,7 @@ const drawCanvasContent = () => {
     const x = col * (hexWidth * 0.75) + hexSize + gap * col;
     const y = row * hexHeight + (col % 2 === 1 ? hexHeight / 2 : 0) + gap * row;
     // 若与大本营俱乐部标记重叠，则向上错开一层
-    const offsetY = clubStrongholdIds.has(coordId) ? 28 : 0;
+    const offsetY = clubStrongholdIds.has(coordId) ? 32 : 0;
     drawLabelAbove(x, y - offsetY, "四圣祝福", "#f0a020");
   });
 
@@ -869,7 +869,7 @@ const measureLabelWidth = (text) => {
     labelMeasureCtx = measureCanvas.getContext("2d");
   }
   if (!labelMeasureCtx) return text.length * 12;
-  labelMeasureCtx.font = "bold 12px Microsoft Yahei";
+  labelMeasureCtx.font = "bold 14px Microsoft Yahei";
   return labelMeasureCtx.measureText(text).width;
 };
 
@@ -894,7 +894,7 @@ const getLabelDescriptors = () => {
     labels.push({
       coordId,
       width: blessingTextWidth,
-      stackOffset: strongholdCoords.has(coordId) ? 28 : 0,
+      stackOffset: strongholdCoords.has(coordId) ? 32 : 0,
     });
   });
 
@@ -914,10 +914,10 @@ const getContentBounds = (size, labels) => {
     if (Number.isNaN(col) || Number.isNaN(row)) return;
     const x = col * (1.5 * size + gap) + size;
     const y = row * (hH + gap) + (col % 2 === 1 ? hH / 2 : 0);
-    const halfW = width / 2 + 5; // 标签左右内边距 padding/2 = 5
+    const halfW = width / 2 + 6; // 标签左右内边距 padding/2 = 6
     minX = Math.min(minX, x - halfW);
     maxX = Math.max(maxX, x + halfW);
-    const labelTop = y - hH / 2 - 26 - stackOffset; // 标签高 24 + 与方块间距 2
+    const labelTop = y - hH / 2 - 30 - stackOffset; // 标签高 28 + 与方块间距 2
     minY = Math.min(minY, labelTop);
   });
 
@@ -1223,15 +1223,15 @@ onUnmounted(() => {
             }
 
             .rank-badge {
-              width: 18px;
-              height: 18px;
+              width: 20px;
+              height: 20px;
               background: #e0e0e0;
               color: #666;
               border-radius: 50%;
               display: flex;
               align-items: center;
               justify-content: center;
-              font-size: 10px;
+              font-size: 11px;
               font-weight: bold;
               margin-right: 6px;
               flex-shrink: 0;
@@ -1245,7 +1245,7 @@ onUnmounted(() => {
               justify-content: space-between; /* 两端对齐 */
 
               .legion-name {
-                font-size: 13px; /* 缩小字体 */
+                font-size: 14px;
                 color: #333;
                 font-weight: 500;
                 white-space: nowrap;
@@ -1257,7 +1257,7 @@ onUnmounted(() => {
 
                 .legion-id {
                   color: #999;
-                  font-size: 11px;
+                  font-size: 12px;
                   margin-right: 4px;
                   font-weight: normal;
                 }
@@ -1267,7 +1267,7 @@ onUnmounted(() => {
                 display: flex;
                 align-items: center;
                 gap: 4px;
-                font-size: 11px;
+                font-size: 12px;
                 flex-shrink: 0; /* 防止被压缩 */
 
                 .stat-red {
@@ -1299,13 +1299,13 @@ onUnmounted(() => {
 
               .group-name {
                 font-weight: bold;
-                font-size: 13px; /* 缩小字体 */
+                font-size: 14px;
                 color: #333;
                 margin-right: 6px;
               }
 
               .group-count {
-                font-size: 11px;
+                font-size: 12px;
                 color: #999;
               }
             }
