@@ -2839,11 +2839,19 @@ export const extractValidData = (result) => {
   const buildingData = rawResult.battlefield.buildingData;
   const legionInfo = Object.fromEntries(
     Object.values(rawResult.battlefield.legions).map((item) => {
+      // 保留所有四圣祝福相关的原始字段，供地图标记等功能使用
+      const blessingFields = {};
+      Object.keys(item).forEach((key) => {
+        if (/bless/i.test(key)) blessingFields[key] = item[key];
+      });
       return [
         item.id,
         {
-          blessingCount: item.blessingIdList.length, //四圣个数
-          blessingScore: item.blessingScore, //四圣分数
+          ...blessingFields,
+          blessingCount: Array.isArray(item.blessingIdList)
+            ? item.blessingIdList.length
+            : (item.blessingCount ?? 0), //四圣个数
+          blessingScore: item.blessingScore ?? 0, //四圣分数
           blessingIdList: item.blessingIdList || [], //四圣建筑ID列表
           buildings: item.buildings, //占领的点位
           redCount: item.custom["red:quench"] || 0, //俱乐部红数

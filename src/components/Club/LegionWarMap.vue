@@ -186,7 +186,7 @@ import { useTokenStore } from "@/stores/tokenStore";
 import { getLastSaturday, isLegionWarAccessible } from "@/utils/clubBattleUtils";
 import { allianceincludes } from "@/utils/clubWarrankUtils";
 import { getCurrentTimeByFormat } from "@/utils/DateTimeUtils";
-import { HexGraph, roadPointList } from "@/utils/legionWar";
+import { roadPointList } from "@/utils/legionWar";
 
 const message = useMessage();
 useTokenStore();
@@ -405,9 +405,6 @@ let hexSize = 15.5;
 const gap = 3;
 let hexWidth = 2 * hexSize;
 let hexHeight = Math.sqrt(3) * hexSize;
-const arr = Array.from({ length: 41 }, () =>
-  Array.from({ length: 41 }, () => 0),
-);
 const leftMaxPoint = [0, 0];
 
 // 颜色映射
@@ -485,19 +482,75 @@ const drawText = (x, y, text, color = "#fff", fontSize = 10) => {
   ctx.fillText(text, x, y);
 };
 
+// 在建筑上方绘制圆角文字标签（俱乐部标记与四圣祝福标记共用同一套样式）
+const drawLabelAbove = (x, y, text, bgColor) => {
+  ctx.font = "bold 12px Microsoft Yahei";
+  const textWidth = ctx.measureText(text).width;
+  const padding = 10;
+  const height = 24;
+  const bgX = x - textWidth / 2 - padding / 2;
+  const bgY = y - 32;
+  const bgWidth = textWidth + padding;
+
+  ctx.fillStyle = bgColor;
+  const r = 4;
+  ctx.beginPath();
+  ctx.moveTo(bgX + r, bgY);
+  ctx.arcTo(bgX + bgWidth, bgY, bgX + bgWidth, bgY + height, r);
+  ctx.arcTo(bgX + bgWidth, bgY + height, bgX, bgY + height, r);
+  ctx.arcTo(bgX, bgY + height, bgX, bgY, r);
+  ctx.arcTo(bgX, bgY, bgX + bgWidth, bgY, r);
+  ctx.closePath();
+  ctx.fill();
+
+  drawText(x, bgY + height / 2, text, "#fff", 12);
+};
+
+// 将各种格式的建筑标识归一化为 "列_行" 坐标
+const normalizeBuildingCoord = (value) => {
+  if (value === null || value === undefined) return "";
+  if (Array.isArray(value)) {
+    if (value.length >= 2) {
+      return normalizeBuildingCoord(`${value[0]}_${value[1]}`);
+    }
+    return value.length > 0 ? normalizeBuildingCoord(value[0]) : "";
+  }
+  if (typeof value === "object") {
+    if (value.x !== undefined && value.y !== undefined) {
+      return normalizeBuildingCoord(`${value.x}_${value.y}`);
+    }
+    if (value.col !== undefined && value.row !== undefined) {
+      return normalizeBuildingCoord(`${value.col}_${value.row}`);
+    }
+    const keys = [
+      "id",
+      "buildingId",
+      "bid",
+      "key",
+      "coord",
+      "coords",
+      "position",
+    ];
+    for (const key of keys) {
+      if (value[key] !== undefined) return normalizeBuildingCoord(value[key]);
+    }
+    return "";
+  }
+  const str = String(value).trim();
+  if (!str) return "";
+  const numbers = str.match(/\d+/g);
+  if (numbers && numbers.length >= 2) {
+    return `${Number.parseInt(numbers[0], 10)}_${Number.parseInt(numbers[1], 10)}`;
+  }
+  return str;
+};
+
 // 绘制地图内容
 const drawCanvasContent = () => {
   if (!ctx) return;
 
   // 清空画布
   ctx.clearRect(0, 0, ctx.canvas.width / dpr, ctx.canvas.height / dpr);
-
-  // 重置 arr 数组
-  arr.forEach((row) => row.fill(0));
-
-  // 获取图结构实例
-  const graph = HexGraph.getInstance();
-  graph.removeAllNode();
 
   // 计算需要绘制的行列数以铺满画布
   const canvasWidth = ctx.canvas.width / dpr;
@@ -539,51 +592,173 @@ const drawCanvasContent = () => {
   ctx.save();
   ctx.translate(2 * (hexWidth * 0.75 + gap), -1 * (hexHeight + gap));
 
-  // 使用静态数据作为基础，结合 validData 处理颜色和状态
-  // 1. 准备数据
-  // 注意：即使 validData 为 null，也应该填充 graph，以显示基础地图
-  graph.addNodeList(
-    roadPointList.map((item) => {
-      const realTimeNode = validData.value?.buildingData?.[item.id];
-      // 优先使用实时数据中的 type，如果没有则使用静态 type
-      const type = realTimeNode?.type || item.type;
-      const belongsLegionId = realTimeNode ? realTimeNode.belongsLegionId : -1;
+  const buildingData = validData.value?.buildingData || {};
+  const legionList = Object.values(validData.value?.legionInfo || {});
 
-      return {
-        id: item.id,
-        type,
-        belongsLegionId,
-        hP: realTimeNode ? realTimeNode.hP : 0,
-        maxHP: realTimeNode ? realTimeNode.maxHP : 0,
-        point: realTimeNode ? realTimeNode.point : 0,
-        belongsLegionInfo: validData.value?.legionInfo?.[belongsLegionId],
-      };
-    }),
-  );
+  // 实时建筑按规范坐标建索引，兼容 buildingData 键与建筑 id 不一致的情况
+  const realtimeNodeByCoord = new Map();
+  Object.entries(buildingData).forEach(([key, building]) => {
+    if (!building || typeof building !== "object") return;
+    const coordId = normalizeBuildingCoord(building.id ?? key);
+    if (coordId && coordId.includes("_")) {
+      realtimeNodeByCoord.set(coordId, building);
+    }
+  });
 
-  // 2. 绘制所有网格节点
-  // 使用 graph.getAllNodes() 获取 graph 中的节点，如果为空则使用 roadPointList
-  const graphNodes = graph.getAllNodes();
-  const nodesToDraw =
-    graphNodes.length > 0
-      ? graphNodes
-      : roadPointList.map((item) => {
-          // 确保静态数据也有正确的属性结构
-          return {
-            ...item,
-            // 如果是静态数据，确保这些字段存在
-            type: item.type,
-            belongsLegionId: -1,
-          };
+  // 静态地图点位 + 实时新增建筑（如四圣祝福建筑）合并为待绘制节点
+  const nodeMap = new Map();
+  roadPointList.forEach((item) => {
+    const coordId = normalizeBuildingCoord(item.id);
+    if (!coordId) return;
+    nodeMap.set(coordId, { id: coordId, type: item.type });
+  });
+  realtimeNodeByCoord.forEach((building, coordId) => {
+    if (!nodeMap.has(coordId)) {
+      nodeMap.set(coordId, { id: coordId, type: building.type });
+    }
+  });
+
+  // 建筑标识别名表：兼容多种建筑 ID 格式，统一解析为规范坐标
+  const buildingAliasMap = new Map();
+  const registerBuildingAlias = (alias, coordId) => {
+    if (alias === null || alias === undefined || alias === "") return;
+    const key = String(alias).trim();
+    if (!key) return;
+    if (!buildingAliasMap.has(key)) buildingAliasMap.set(key, coordId);
+    const digitsKey = key.replace(/\D/g, "");
+    if (digitsKey && !buildingAliasMap.has(digitsKey)) {
+      buildingAliasMap.set(digitsKey, coordId);
+    }
+  };
+  nodeMap.forEach((_, coordId) => {
+    registerBuildingAlias(coordId, coordId);
+    registerBuildingAlias(coordId.replace("_", ""), coordId);
+  });
+  Object.entries(buildingData).forEach(([key, building]) => {
+    const coordId = normalizeBuildingCoord(building?.id ?? key);
+    if (!coordId || !nodeMap.has(coordId)) return;
+    registerBuildingAlias(key, coordId);
+    registerBuildingAlias(building?.id, coordId);
+  });
+
+  const resolveBuildingId = (value) => {
+    if (value === null || value === undefined) return "";
+
+    // 收集所有可能的建筑标识形态（字符串、数组 [x, y]、对象 { id / x, y / col, row }）
+    const candidates = [];
+    const collect = (val) => {
+      if (val === null || val === undefined) return;
+      if (Array.isArray(val)) {
+        if (val.length >= 2 && val[0] !== null && val[1] !== null) {
+          candidates.push(`${val[0]}_${val[1]}`);
+        }
+        val.forEach(collect);
+        return;
+      }
+      if (typeof val === "object") {
+        if (val.x !== undefined && val.y !== undefined) {
+          candidates.push(`${val.x}_${val.y}`);
+        }
+        if (val.col !== undefined && val.row !== undefined) {
+          candidates.push(`${val.col}_${val.row}`);
+        }
+        const keys = [
+          "id",
+          "buildingId",
+          "bid",
+          "key",
+          "coord",
+          "coords",
+          "position",
+        ];
+        keys.forEach((key) => {
+          if (val[key] !== undefined) collect(val[key]);
         });
+        return;
+      }
+      candidates.push(String(val).trim());
+    };
+    collect(value);
 
-  // 四圣建筑 ID 集合（来自各俱乐部的 blessingIdList）
+    for (const candidate of candidates) {
+      if (!candidate) continue;
+      if (buildingAliasMap.has(candidate)) {
+        return buildingAliasMap.get(candidate);
+      }
+      if (nodeMap.has(candidate)) return candidate;
+
+      const numbers = candidate.match(/\d+/g) || [];
+      if (numbers.length >= 2) {
+        // 遍历相邻数字对，兼容带前缀或后缀的 ID 格式
+        for (let i = 0; i < numbers.length - 1; i++) {
+          const pairKey = `${Number.parseInt(numbers[i], 10)}_${Number.parseInt(numbers[i + 1], 10)}`;
+          if (nodeMap.has(pairKey)) return pairKey;
+        }
+        const normalized = `${Number.parseInt(numbers[0], 10)}_${Number.parseInt(numbers[1], 10)}`;
+        if (buildingAliasMap.has(normalized)) {
+          return buildingAliasMap.get(normalized);
+        }
+      }
+
+      const digits = candidate.replace(/\D/g, "");
+      if (digits && buildingAliasMap.has(digits)) {
+        return buildingAliasMap.get(digits);
+      }
+    }
+
+    return "";
+  };
+
+  // 四圣祝福建筑 ID 集合（来自各俱乐部的 blessingIdList 等祝福字段）
   const blessingBuildingIds = new Set();
-  Object.values(validData.value?.legionInfo || {}).forEach((legion) => {
-    (legion.blessingIdList || []).forEach((id) => {
-      blessingBuildingIds.add(String(id));
+  const addBlessingCandidate = (value) => {
+    const resolved = resolveBuildingId(value);
+    if (resolved) blessingBuildingIds.add(resolved);
+  };
+  legionList.forEach((legion) => {
+    Object.entries(legion || {}).forEach(([key, value]) => {
+      if (!/bless/i.test(key)) return;
+      if (key === "blessingCount" || key === "blessingScore") return;
+      if (Array.isArray(value)) {
+        value.forEach(addBlessingCandidate);
+      } else if (value && typeof value === "object") {
+        Object.entries(value).forEach(([subKey, subValue]) => {
+          addBlessingCandidate(subKey);
+          addBlessingCandidate(subValue);
+        });
+      } else {
+        addBlessingCandidate(value);
+      }
     });
   });
+
+  // 兜底：若实时建筑数据自身带有祝福标记字段，也视为四圣祝福建筑
+  realtimeNodeByCoord.forEach((building, coordId) => {
+    const hasBlessingFlag = Object.entries(building).some(([key, value]) => {
+      if (!/bless/i.test(key)) return false;
+      if (value === null || value === undefined || value === false) {
+        return false;
+      }
+      if (value === 0 || value === "") return false;
+      if (Array.isArray(value)) return value.length > 0;
+      return true;
+    });
+    if (hasBlessingFlag) blessingBuildingIds.add(coordId);
+  });
+
+  const nodesToDraw = [...nodeMap.values()].map((base) => {
+    const realTimeNode = realtimeNodeByCoord.get(base.id);
+    return {
+      id: base.id,
+      type: realTimeNode?.type ?? base.type,
+      belongsLegionId: realTimeNode ? realTimeNode.belongsLegionId : -1,
+      hP: realTimeNode ? realTimeNode.hP : 0,
+      maxHP: realTimeNode ? realTimeNode.maxHP : 0,
+      point: realTimeNode ? realTimeNode.point : 0,
+    };
+  });
+
+  const drawnNodeIds = new Set();
 
   nodesToDraw.forEach((node) => {
     const [colStr, rowStr] = node.id.split("_");
@@ -616,15 +791,17 @@ const drawCanvasContent = () => {
         bgColor = "#000000";
       }
 
-      // 四圣建筑使用金色底
-      if (blessingBuildingIds.has(String(node.id))) {
+      // 四圣祝福建筑使用金色底
+      const isBlessingBuilding = blessingBuildingIds.has(node.id);
+      if (isBlessingBuilding) {
         bgColor = "#f0a020";
       }
 
       drawHexagon(x, y, bgColor, node.type);
+      drawnNodeIds.add(node.id);
 
-      // 四圣建筑中间显示“圣”；其余只保留本/城/核，不再显示大/中/小
-      if (blessingBuildingIds.has(String(node.id))) {
+      // 四圣祝福建筑中间显示“圣”；其余只保留本/城/核，不再显示大/中/小
+      if (isBlessingBuilding) {
         drawText(x, y, "圣", "#fff", 12);
       } else if ([4, 5, 6].includes(node.type)) {
         drawText(x, y, typeLabel(node.type), "#fff", 12);
@@ -633,12 +810,14 @@ const drawCanvasContent = () => {
   });
 
   // 绘制俱乐部名称 (独立逻辑)
+  const clubStrongholdIds = new Set();
   if (validData.value && validData.value.legionInfo) {
     const friendFoeMap = getFriendFoeMap();
-    Object.values(validData.value.legionInfo).forEach((legion) => {
+    legionList.forEach((legion) => {
       // 必须有大本营坐标
       if (legion.strongholdId) {
-        const [colStr, rowStr] = legion.strongholdId.split("_");
+        const coordId = normalizeBuildingCoord(legion.strongholdId);
+        const [colStr, rowStr] = coordId.split("_");
         const col = Number.parseInt(colStr);
         const row = Number.parseInt(rowStr);
 
@@ -654,32 +833,29 @@ const drawCanvasContent = () => {
           // 按敌友标记着色：结盟绿色、敌对红色、未标记灰色
           const friendFoe = getLegionFriendFoe(legion, friendFoeMap);
 
-          // 绘制背景和文字
-          ctx.font = "bold 12px Microsoft Yahei";
-          const textWidth = ctx.measureText(nameStr).width;
-          const padding = 10;
-          const height = 24;
-          const bgX = x - textWidth / 2 - padding / 2;
-          const bgY = y - 32;
-          const bgWidth = textWidth + padding;
-
-          ctx.fillStyle = getFriendFoeColor(friendFoe);
-
-          const r = 4;
-          ctx.beginPath();
-          ctx.moveTo(bgX + r, bgY);
-          ctx.arcTo(bgX + bgWidth, bgY, bgX + bgWidth, bgY + height, r);
-          ctx.arcTo(bgX + bgWidth, bgY + height, bgX, bgY + height, r);
-          ctx.arcTo(bgX, bgY + height, bgX, bgY, r);
-          ctx.arcTo(bgX, bgY, bgX + bgWidth, bgY, r);
-          ctx.closePath();
-          ctx.fill();
-
-          drawText(x, bgY + height / 2, nameStr, "#fff", 12);
+          drawLabelAbove(x, y, nameStr, getFriendFoeColor(friendFoe));
+          clubStrongholdIds.add(coordId);
         }
       }
     });
   }
+
+  // 四圣祝福建筑上方文字标记（样式与俱乐部标记一致）
+  blessingBuildingIds.forEach((coordId) => {
+    if (!drawnNodeIds.has(coordId)) return;
+    const [colStr, rowStr] = coordId.split("_");
+    const col = Number.parseInt(colStr);
+    const row = Number.parseInt(rowStr);
+    if (Number.isNaN(col) || Number.isNaN(row)) return;
+
+    const x = col * (hexWidth * 0.75) + hexSize + gap * col;
+    const y = row * hexHeight + (col % 2 === 1 ? hexHeight / 2 : 0) + gap * row;
+    // 若与大本营俱乐部标记重叠，则向上错开一层
+    const offsetY = clubStrongholdIds.has(coordId) ? 28 : 0;
+    drawLabelAbove(x, y - offsetY, "四圣祝福", "#f0a020");
+  });
+
+  ctx.restore();
 };
 const resizeAndRedraw = () => {
   if (!legionWarMapDom.value) return;
