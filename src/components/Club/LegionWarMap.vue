@@ -552,17 +552,8 @@ const normalizeBuildingCoord = (value) => {
   return str;
 };
 
-// 绘制地图内容
-const drawCanvasContent = () => {
-  if (!ctx) return;
-
-  // 清空画布
-  ctx.clearRect(0, 0, ctx.canvas.width / dpr, ctx.canvas.height / dpr);
-
-  // 平移画布，使地图在画布中居中并尽量填满可用空间
-  ctx.save();
-  ctx.translate(mapOffsetX, mapOffsetY);
-
+// 准备地图绘制数据（静态点位 + 实时建筑 + 四圣祝福建筑集合）
+const prepareMapData = () => {
   const buildingData = validData.value?.buildingData || {};
   const legionList = Object.values(validData.value?.legionInfo || {});
 
@@ -729,6 +720,22 @@ const drawCanvasContent = () => {
     };
   });
 
+  return { nodesToDraw, blessingBuildingIds, legionList };
+};
+
+// 绘制地图内容
+const drawCanvasContent = () => {
+  if (!ctx) return;
+
+  // 清空画布
+  ctx.clearRect(0, 0, ctx.canvas.width / dpr, ctx.canvas.height / dpr);
+
+  // 平移画布，使地图在画布中居中并尽量填满可用空间
+  ctx.save();
+  ctx.translate(mapOffsetX, mapOffsetY);
+
+  const { nodesToDraw, blessingBuildingIds, legionList } = prepareMapData();
+
   const drawnNodeIds = new Set();
 
   nodesToDraw.forEach((node) => {
@@ -851,6 +858,68 @@ const getMapBounds = (size) => {
   return { minX, maxX, minY, maxY, width: maxX - minX, height: maxY - minY };
 };
 
+let labelMeasureCtx = null;
+const measureLabelWidth = (text) => {
+  if (!labelMeasureCtx) {
+    const measureCanvas = document.createElement("canvas");
+    labelMeasureCtx = measureCanvas.getContext("2d");
+  }
+  if (!labelMeasureCtx) return text.length * 12;
+  labelMeasureCtx.font = "bold 12px Microsoft Yahei";
+  return labelMeasureCtx.measureText(text).width;
+};
+
+// 收集当前数据下所有需要绘制的建筑上方标签
+const getLabelDescriptors = () => {
+  const labels = [];
+  const { blessingBuildingIds, legionList } = prepareMapData();
+  const strongholdCoords = new Set();
+
+  legionList.forEach((legion) => {
+    if (!legion?.strongholdId) return;
+    const coordId = normalizeBuildingCoord(legion.strongholdId);
+    if (!coordId.includes("_")) return;
+    const text = `【${legion.serverId}】${legion.name}`;
+    labels.push({ coordId, width: measureLabelWidth(text), stackOffset: 0 });
+    strongholdCoords.add(coordId);
+  });
+
+  const blessingTextWidth = measureLabelWidth("四圣祝福");
+  blessingBuildingIds.forEach((coordId) => {
+    if (!coordId.includes("_")) return;
+    labels.push({
+      coordId,
+      width: blessingTextWidth,
+      stackOffset: strongholdCoords.has(coordId) ? 28 : 0,
+    });
+  });
+
+  return labels;
+};
+
+// 计算实际内容边界（六边形 + 建筑上方文字标签），避免四周留下无意义空白
+const getContentBounds = (size, labels) => {
+  const hH = Math.sqrt(3) * size;
+  const hexBounds = getMapBounds(size);
+  let { minX, maxX, minY, maxY } = hexBounds;
+
+  labels.forEach(({ coordId, width, stackOffset }) => {
+    const [colStr, rowStr] = coordId.split("_");
+    const col = Number.parseInt(colStr, 10);
+    const row = Number.parseInt(rowStr, 10);
+    if (Number.isNaN(col) || Number.isNaN(row)) return;
+    const x = col * (1.5 * size + gap) + size;
+    const y = row * (hH + gap) + (col % 2 === 1 ? hH / 2 : 0);
+    const halfW = width / 2 + 5; // 标签左右内边距 padding/2 = 5
+    minX = Math.min(minX, x - halfW);
+    maxX = Math.max(maxX, x + halfW);
+    const labelTop = y - hH / 2 - 26 - stackOffset; // 标签高 24 + 与方块间距 2
+    minY = Math.min(minY, labelTop);
+  });
+
+  return { minX, maxX, minY, maxY, width: maxX - minX, height: maxY - minY };
+};
+
 const resizeAndRedraw = () => {
   if (!legionWarMapDom.value) return;
   const canvas = legionWarMapDom.value;
@@ -867,26 +936,19 @@ const resizeAndRedraw = () => {
   canvas.width = w * dpr;
   canvas.height = h * dpr;
 
-  // 在可用空间内尽量放大每个方块，同时为外围文字标签预留空间
-  const padding = 6;
+  // 按实际内容（六边形 + 文字标签）计算边界，只保留 4px 外边距
+  const padding = 4;
   const availableW = Math.max(0, w - padding * 2);
   const availableH = Math.max(0, h - padding * 2);
-  const labelSideMargin = 52; // 预留建筑上方标签超出六边形的宽度
-  const labelTopMargin = 56; // 预留建筑上方标签高度（含可能叠加的一层）
-  const bottomMargin = 4;
-  const extraW = labelSideMargin * 2;
-  const extraH = labelTopMargin + bottomMargin;
+  const labels = getLabelDescriptors();
 
   // 地图内容尺寸与 hexSize 呈线性关系，二分查找能完整放入可用空间的最大尺寸
   let low = 2;
   let high = 60;
   for (let i = 0; i < 24; i++) {
     const mid = (low + high) / 2;
-    const bounds = getMapBounds(mid);
-    if (
-      bounds.width + extraW <= availableW &&
-      bounds.height + extraH <= availableH
-    ) {
+    const bounds = getContentBounds(mid, labels);
+    if (bounds.width <= availableW && bounds.height <= availableH) {
       low = mid;
     } else {
       high = mid;
@@ -898,19 +960,14 @@ const resizeAndRedraw = () => {
   hexWidth = 2 * hexSize;
   hexHeight = Math.sqrt(3) * hexSize;
 
-  // 居中放置地图内容（含标签预留空间）
-  const bounds = getMapBounds(hexSize);
+  // 按真实内容居中放置，去掉四边多余空白
+  const contentBounds = getContentBounds(hexSize, labels);
   mapOffsetX =
-    padding +
-    (availableW - (bounds.width + extraW)) / 2 +
-    labelSideMargin -
-    bounds.minX;
+    padding + (availableW - contentBounds.width) / 2 - contentBounds.minX;
   mapOffsetY =
-    padding +
-    (availableH - (bounds.height + extraH)) / 2 +
-    labelTopMargin -
-    bounds.minY;
-  mapContentBottom = mapOffsetY + bounds.maxY;
+    padding + (availableH - contentBounds.height) / 2 - contentBounds.minY;
+  const mapBounds = getMapBounds(hexSize);
+  mapContentBottom = mapOffsetY + mapBounds.maxY;
 
   if (ctx) {
     ctx.scale(dpr, dpr);
