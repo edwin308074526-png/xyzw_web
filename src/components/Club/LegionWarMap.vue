@@ -404,7 +404,7 @@ const friendFoeGroups = computed(() => {
 // Canvas 相关配置
 const dpr = window.devicePixelRatio || 1;
 let hexSize = 15.5;
-const gap = 1; // 方块之间保留细微缝隙
+const gap = 0.5; // 方块之间保留细微缝隙
 let hexWidth = 2 * hexSize;
 let hexHeight = Math.sqrt(3) * hexSize;
 // 地图绘制偏移与内容底部（用于让地图在画布中居中并参与导出裁剪）
