@@ -256,7 +256,7 @@
       </div>
 
       <div
-        class="warrank-full-container"
+        class="warrank-full-container legion-map-container"
         v-if="saltFieldSubTab === 'legionWarMap'"
       >
         <LegionWarMap />
@@ -717,6 +717,13 @@ onUnmounted(() => {
   min-height: 0;
   overflow: visible;
   padding-bottom: var(--spacing-md);
+}
+
+/* 盐场地图：高度随地图内容展开，避免地图底部被外层容器裁切 */
+.warrank-full-container.legion-map-container {
+  height: auto;
+  min-height: 0;
+  overflow: visible;
 }
 
 /* 样式二（移植版）容器尺寸，不影响样式一 */

@@ -880,7 +880,8 @@ onUnmounted(() => {
     .main-content-layout {
       position: relative;
       width: 100%;
-      height: 960px;
+      /* 高度按地图实际内容范围（约 724px）留出上下边距，确保地图完整可见 */
+      height: 740px;
       display: flex;
       overflow: hidden;
 
@@ -1066,8 +1067,9 @@ onUnmounted(() => {
     }
   }
 
+  /* 移动端同样保持完整地图高度，避免 400px 压缩导致底部被裁切 */
   .map-container-wrapper {
-    height: 400px !important;
+    height: 100% !important;
   }
 }
 </style>
