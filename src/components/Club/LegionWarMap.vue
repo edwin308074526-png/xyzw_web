@@ -226,7 +226,7 @@ const exportImage = async () => {
   try {
     const elementRect = element.getBoundingClientRect();
 
-    // 以右侧俱乐部列表的内容底部为裁剪基准，去掉导出图片下方的空白区域
+    // 以地图内容底部与右侧俱乐部列表底部中的较大值为准，去掉下方多余空白且不裁切地图
     let exportHeight = elementRect.height;
     const listEl = element.querySelector(".legion-list");
     const firstGroup = listEl?.firstElementChild;
@@ -236,13 +236,15 @@ const exportImage = async () => {
       const paddingTop = Number.parseFloat(listStyle.paddingTop) || 0;
       const paddingBottom = Number.parseFloat(listStyle.paddingBottom) || 0;
       const listTop = listEl.getBoundingClientRect().top - elementRect.top;
+      const listBottom =
+        listTop +
+        (lastGroup.getBoundingClientRect().bottom -
+          firstGroup.getBoundingClientRect().top) +
+        paddingTop +
+        paddingBottom;
       exportHeight = Math.min(
         elementRect.height,
-        listTop +
-          (lastGroup.getBoundingClientRect().bottom -
-            firstGroup.getBoundingClientRect().top) +
-          paddingTop +
-          paddingBottom,
+        Math.max(listBottom, mapContentBottom),
       );
     }
 
@@ -402,9 +404,13 @@ const friendFoeGroups = computed(() => {
 // Canvas 相关配置
 const dpr = window.devicePixelRatio || 1;
 let hexSize = 15.5;
-const gap = 3;
+const gap = 2; // 方块之间保留细微缝隙
 let hexWidth = 2 * hexSize;
 let hexHeight = Math.sqrt(3) * hexSize;
+// 地图绘制偏移与内容底部（用于让地图在画布中居中并参与导出裁剪）
+let mapOffsetX = 0;
+let mapOffsetY = 0;
+let mapContentBottom = 0;
 const leftMaxPoint = [0, 0];
 
 // 颜色映射
@@ -489,7 +495,8 @@ const drawLabelAbove = (x, y, text, bgColor) => {
   const padding = 10;
   const height = 24;
   const bgX = x - textWidth / 2 - padding / 2;
-  const bgY = y - 32;
+  // 标签紧贴六边形顶部上方，避免方块放大后与标签重叠
+  const bgY = y - hexHeight / 2 - height - 2;
   const bgWidth = textWidth + padding;
 
   ctx.fillStyle = bgColor;
@@ -552,45 +559,9 @@ const drawCanvasContent = () => {
   // 清空画布
   ctx.clearRect(0, 0, ctx.canvas.width / dpr, ctx.canvas.height / dpr);
 
-  // 计算需要绘制的行列数以铺满画布
-  const canvasWidth = ctx.canvas.width / dpr;
-  const canvasHeight = ctx.canvas.height / dpr;
-  const horizontalStep = hexWidth * 0.75 + gap;
-  const verticalStep = hexHeight + gap;
-
-  const maxCols = Math.ceil(canvasWidth / horizontalStep) + 2;
-  const maxRows = Math.ceil(canvasHeight / verticalStep) + 2;
-
-  // 绘制背景网格
-  ctx.strokeStyle = "#e0e0e0"; // 浅灰色边框
-  ctx.lineWidth = 1;
-
-  for (let row = 0; row < maxRows; row++) {
-    for (let col = 0; col < maxCols; col++) {
-      // 背景网格从第0行开始绘制，铺满全屏
-      const x = col * (hexWidth * 0.75) + hexSize + gap * col;
-      const y =
-        row * hexHeight + (col % 2 === 1 ? hexHeight / 2 : 0) + gap * row;
-
-      ctx.beginPath();
-      for (let i = 0; i < 6; i++) {
-        const angle = ((2 * Math.PI) / 6) * i;
-        const px = x + hexSize * Math.cos(angle);
-        const py = y + hexSize * Math.sin(angle);
-        i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
-      }
-      ctx.closePath();
-      ctx.stroke();
-
-      // 绘制坐标
-      //drawText(x, y, `${col},${row}`, "#e0e0e0", 8);
-    }
-  }
-
-  // 平移画布以居中显示有效区域
-  // 假设有效区域左上角偏移约为 (-2, -3) 个六边形
+  // 平移画布，使地图在画布中居中并尽量填满可用空间
   ctx.save();
-  ctx.translate(2 * (hexWidth * 0.75 + gap), -1 * (hexHeight + gap));
+  ctx.translate(mapOffsetX, mapOffsetY);
 
   const buildingData = validData.value?.buildingData || {};
   const legionList = Object.values(validData.value?.legionInfo || {});
@@ -857,6 +828,29 @@ const drawCanvasContent = () => {
 
   ctx.restore();
 };
+
+// 计算指定六边形尺寸下地图实际内容的边界（与绘制坐标公式保持一致）
+const getMapBounds = (size) => {
+  const hH = Math.sqrt(3) * size;
+  let minX = Infinity;
+  let maxX = -Infinity;
+  let minY = Infinity;
+  let maxY = -Infinity;
+  roadPointList.forEach((item) => {
+    const [colStr, rowStr] = String(item.id).split("_");
+    const col = Number.parseInt(colStr, 10);
+    const row = Number.parseInt(rowStr, 10);
+    if (Number.isNaN(col) || Number.isNaN(row)) return;
+    const x = col * (1.5 * size + gap) + size;
+    const y = row * (hH + gap) + (col % 2 === 1 ? hH / 2 : 0);
+    minX = Math.min(minX, x - size);
+    maxX = Math.max(maxX, x + size);
+    minY = Math.min(minY, y - hH / 2);
+    maxY = Math.max(maxY, y + hH / 2);
+  });
+  return { minX, maxX, minY, maxY, width: maxX - minX, height: maxY - minY };
+};
+
 const resizeAndRedraw = () => {
   if (!legionWarMapDom.value) return;
   const canvas = legionWarMapDom.value;
@@ -873,33 +867,50 @@ const resizeAndRedraw = () => {
   canvas.width = w * dpr;
   canvas.height = h * dpr;
 
-  // 根据容器大小动态计算合适的 hexSize
-  // 地图尺寸: 41列 * 41行
-  const cols = 41;
-  const rows = 41;
+  // 在可用空间内尽量放大每个方块，同时为外围文字标签预留空间
+  const padding = 6;
+  const availableW = Math.max(0, w - padding * 2);
+  const availableH = Math.max(0, h - padding * 2);
+  const labelSideMargin = 52; // 预留建筑上方标签超出六边形的宽度
+  const labelTopMargin = 56; // 预留建筑上方标签高度（含可能叠加的一层）
+  const bottomMargin = 4;
+  const extraW = labelSideMargin * 2;
+  const extraH = labelTopMargin + bottomMargin;
 
-  // 计算可用空间下最大的 hexSize
-  // 宽度公式: w = cols * (1.5 * s + gap) + 0.5 * s
-  // 高度公式: h = rows * (sqrt(3) * s + gap) + sqrt(3)/2 * s
-
-  // 简化计算 (减少边距以最大化显示)
-  const padding = 10;
-  const availableW = w - padding * 2;
-  const availableH = h - padding * 2;
-
-  const sizeW = (availableW - (cols - 1) * gap) / (cols * 1.5 + 0.5);
-  const sizeH =
-    (availableH - (rows - 1) * gap) / (rows * Math.sqrt(3) + Math.sqrt(3) / 2);
-
-  // 取较小值以确保完整显示
-  hexSize = Math.min(sizeW, sizeH);
-
-  // 限制最大最小尺寸，避免极端情况
-  hexSize = Math.max(12, Math.min(hexSize, 30));
+  // 地图内容尺寸与 hexSize 呈线性关系，二分查找能完整放入可用空间的最大尺寸
+  let low = 2;
+  let high = 60;
+  for (let i = 0; i < 24; i++) {
+    const mid = (low + high) / 2;
+    const bounds = getMapBounds(mid);
+    if (
+      bounds.width + extraW <= availableW &&
+      bounds.height + extraH <= availableH
+    ) {
+      low = mid;
+    } else {
+      high = mid;
+    }
+  }
+  hexSize = low;
 
   // 更新依赖变量
   hexWidth = 2 * hexSize;
   hexHeight = Math.sqrt(3) * hexSize;
+
+  // 居中放置地图内容（含标签预留空间）
+  const bounds = getMapBounds(hexSize);
+  mapOffsetX =
+    padding +
+    (availableW - (bounds.width + extraW)) / 2 +
+    labelSideMargin -
+    bounds.minX;
+  mapOffsetY =
+    padding +
+    (availableH - (bounds.height + extraH)) / 2 +
+    labelTopMargin -
+    bounds.minY;
+  mapContentBottom = mapOffsetY + bounds.maxY;
 
   if (ctx) {
     ctx.scale(dpr, dpr);
@@ -1056,8 +1067,8 @@ onUnmounted(() => {
     .main-content-layout {
       position: relative;
       width: 100%;
-      /* 高度按地图实际内容范围（约 724px）留出上下边距，确保地图完整可见 */
-      height: 740px;
+      /* 放大方块后地图内容更高，保证地图完整可见 */
+      height: 860px;
       display: flex;
       overflow: hidden;
 
