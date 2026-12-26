@@ -198,7 +198,9 @@
                       </div>
                     </div>
                   </td>
-                  <td>{{ player.battleCount }}</td>
+                  <td :class="{ 'battle-low': (player.battleCount || 0) < 3 }">
+                    {{ player.battleCount }}
+                  </td>
                   <td class="num-kill">{{ player.killCnt }}</td>
                   <td
                     class="num-revive"
@@ -3364,6 +3366,11 @@ onMounted(() => {
     text-align: center;
     vertical-align: middle;
     border-bottom: 1px solid #edf4f1;
+  }
+
+  td.battle-low {
+    color: #d4574f;
+    font-weight: 600;
   }
 
   td.num-kill {
