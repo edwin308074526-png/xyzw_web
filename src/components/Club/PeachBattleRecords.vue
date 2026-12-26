@@ -202,7 +202,7 @@
                   <td class="num-kill">{{ player.killCnt }}</td>
                   <td
                     class="num-revive"
-                    :class="{ 'revive-low': (player.reviveCnt || 0) <= 10 }"
+                    :class="{ 'revive-low': (player.reviveCnt || 0) <= 5 }"
                   >
                     {{ player.reviveCnt }}
                   </td>
