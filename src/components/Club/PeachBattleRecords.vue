@@ -149,12 +149,12 @@
           <div class="monthly-table-wrapper">
             <table class="monthly-table">
               <colgroup>
-                <col style="width: 10%" />
-                <col style="width: 32%" />
+                <col style="width: 8%" />
+                <col style="width: 28%" />
                 <col style="width: 16%" />
-                <col style="width: 14%" />
-                <col style="width: 14%" />
-                <col style="width: 14%" />
+                <col style="width: 16%" />
+                <col style="width: 16%" />
+                <col style="width: 16%" />
               </colgroup>
               <thead>
                 <tr>
@@ -3272,6 +3272,8 @@ onMounted(() => {
 
 /* 本月统计 */
 .monthly-report {
+  max-width: 920px;
+  margin: 0 auto;
   background: #fff;
   border-radius: 16px;
   box-shadow: 0 6px 24px rgba(22, 101, 82, 0.08);
