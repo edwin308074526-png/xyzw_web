@@ -15,10 +15,22 @@
       </div>
 
       <!-- 数据统计区 -->
-      <div class="stats-section" v-if="battleRecords && battleRecords.ownClub">
+      <div
+        class="stats-section"
+        v-if="
+          currentStyle === 'month' ||
+          (battleRecords && battleRecords.ownClub)
+        "
+      >
         <div class="stat-item">
-          <span class="stat-label">查询日期:</span>
-          <n-tag type="info">{{ queryDate }}</n-tag>
+          <span class="stat-label">{{
+            currentStyle === "month" ? "统计月份:" : "查询日期:"
+          }}</span>
+          <n-tag type="info">{{
+            currentStyle === "month"
+              ? monthlyBattleRecords?.monthLabel || getCurrentMonthLabel()
+              : queryDate
+          }}</n-tag>
         </div>
       </div>
     </div>
@@ -31,6 +43,7 @@
             <NRadioButton value="default">默认</NRadioButton>
             <NRadioButton value="style1">样式一</NRadioButton>
             <NRadioButton value="style2">样式二</NRadioButton>
+            <NRadioButton value="month">本月统计</NRadioButton>
           </NRadioGroup>
         </div>
       </div>
@@ -43,6 +56,7 @@
           :disabled-date="disabledDate"
           :default-value="queryDate"
           format="YYYY/MM/DD"
+          :disabled="currentStyle === 'month'"
         />
         <n-button
           size="small"
@@ -60,7 +74,11 @@
         <n-button
           type="primary"
           size="small"
-          :disabled="!battleRecords || loading"
+          :disabled="
+            (currentStyle === 'month'
+              ? !monthlyBattleRecords
+              : !battleRecords) || loading
+          "
           @click="handleExport"
           class="action-btn export-btn"
         >
@@ -80,6 +98,258 @@
         <n-spin size="large">
           <template #description>正在加载战绩数据...</template>
         </n-spin>
+      </div>
+
+      <!-- 本月统计 -->
+      <div
+        v-else-if="currentStyle === 'month' && monthlyBattleRecords"
+        ref="exportDom"
+        class="records-wrapper"
+      >
+        <div class="style-month-wrapper">
+          <div class="battle-header">
+            <h2>
+              {{ monthlyBattleRecords.monthLabel }}
+              {{ monthlyBattleRecords.ownClub.name }} 蟠桃大会月度战绩统计
+            </h2>
+            <div class="month-club-info">
+              <div class="month-club-meta">
+                <img
+                  v-if="monthlyBattleRecords.ownClub.logo"
+                  :src="monthlyBattleRecords.ownClub.logo"
+                  :alt="monthlyBattleRecords.ownClub.name"
+                  class="month-club-logo"
+                />
+                <div class="month-club-text">
+                  <div class="club-name">
+                    {{ monthlyBattleRecords.ownClub.serverId }}服
+                    {{ monthlyBattleRecords.ownClub.name }}
+                  </div>
+                  <div class="club-power">
+                    {{ monthlyBattleRecords.ownClub.memberCount }}人 |
+                    {{ monthlyBattleRecords.ownClub.quenchNum }}红
+                  </div>
+                </div>
+              </div>
+              <div class="month-date-list">
+                <span class="month-date-label"
+                  >已统计 {{ monthlyBattleRecords.dates.length }} 次周日：</span
+                >
+                <span
+                  v-for="date in monthlyBattleRecords.dates"
+                  :key="date"
+                  class="month-date-tag"
+                  >{{ date.slice(5) }}</span
+                >
+              </div>
+            </div>
+          </div>
+
+          <div class="club-column own-column style-2 month-column">
+            <div class="style2-header">
+              <div class="style2-title">
+                <span class="trophy-icon">🏆</span>
+                <div class="title-text">
+                  <h2>{{ monthlyBattleRecords.ownClub.name }}</h2>
+                  <div class="date-text">本月战绩（三次周日总和）</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Stats -->
+            <div class="style2-dashboard">
+              <div class="month-dashboard-grid">
+                <div class="stat-card-mini">
+                  <div class="stat-label-mini">总 K/D</div>
+                  <div class="stat-value-mini">
+                    {{ monthlyBattleRecords.ownClub.totalKD }}
+                  </div>
+                </div>
+                <div class="stat-card-mini">
+                  <div class="stat-label-mini">总击杀</div>
+                  <div class="stat-value-mini danger-text">
+                    {{ monthlyBattleRecords.ownClub.totalKills }}
+                  </div>
+                </div>
+                <div class="stat-card-mini">
+                  <div class="stat-label-mini">总复活</div>
+                  <div class="stat-value-mini warning-text">
+                    {{ monthlyBattleRecords.ownClub.totalRevives }}
+                  </div>
+                </div>
+                <div class="stat-card-mini">
+                  <div class="stat-label-mini">人均击杀</div>
+                  <div class="stat-value-mini purple-text">
+                    {{ monthlyBattleRecords.ownClub.avgKills }}
+                  </div>
+                </div>
+                <div class="stat-card-mini">
+                  <div class="stat-label-mini">总连杀</div>
+                  <div class="stat-value-mini">
+                    {{ monthlyBattleRecords.ownClub.totalMCK }}
+                  </div>
+                </div>
+                <div class="stat-card-mini">
+                  <div class="stat-label-mini">总抢船</div>
+                  <div class="stat-value-mini">
+                    {{ monthlyBattleRecords.ownClub.totalCar }}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Rankings -->
+            <div class="style2-rankings-row">
+              <div class="summary-card">
+                <div class="summary-title">击杀 Top3</div>
+                <div
+                  v-for="(player, playerIndex) in monthlyBattleRecords.ownClub.killRank.slice(
+                    0,
+                    3,
+                  )"
+                  :key="`month-kill-${playerIndex}`"
+                  class="top3-item"
+                >
+                  <span class="top3-name">{{ player.roleInfo?.name }}</span>
+                  <span class="top3-value">{{ player.killCnt }}</span>
+                </div>
+              </div>
+
+              <div class="summary-card">
+                <div class="summary-title">KD Top3</div>
+                <div
+                  v-for="(player, playerIndex) in monthlyBattleRecords.ownClub.kdRank.slice(
+                    0,
+                    3,
+                  )"
+                  :key="`month-kd-${playerIndex}`"
+                  class="top3-item"
+                >
+                  <span class="top3-name">{{ player.roleInfo?.name }}</span>
+                  <span class="top3-value">{{ player.kd }}</span>
+                </div>
+              </div>
+
+              <div class="summary-card">
+                <div class="summary-title">复活 Top3</div>
+                <div
+                  v-for="(player, playerIndex) in monthlyBattleRecords.ownClub.reviveRank.slice(
+                    0,
+                    3,
+                  )"
+                  :key="`month-revive-${playerIndex}`"
+                  class="top3-item"
+                >
+                  <span class="top3-name">{{ player.roleInfo?.name }}</span>
+                  <span class="top3-value">{{ player.reviveCnt }}</span>
+                </div>
+              </div>
+
+              <div class="summary-card">
+                <div class="summary-title">连杀 Top3</div>
+                <div
+                  v-for="(player, playerIndex) in monthlyBattleRecords.ownClub.killStreakRank.slice(
+                    0,
+                    3,
+                  )"
+                  :key="`month-killstreak-${playerIndex}`"
+                  class="top3-item"
+                >
+                  <span class="top3-name">{{ player.roleInfo?.name }}</span>
+                  <span class="top3-value">{{ player.mCKCnt }}</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Table -->
+            <div class="style2-table-wrapper">
+              <table class="style2-table">
+                <thead>
+                  <tr>
+                    <th>排名</th>
+                    <th>成员</th>
+                    <th>击杀</th>
+                    <th>连杀</th>
+                    <th>抢船</th>
+                    <th>复活</th>
+                    <th>参战</th>
+                    <th>K/D</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr
+                    v-for="(player, playerIndex) in monthlyBattleRecords
+                      .ownClub.killRank"
+                    :key="`month-row-${
+                      player.roleInfo?.roleId ||
+                      player.roleInfo?.name ||
+                      playerIndex
+                    }`"
+                  >
+                    <td>
+                      <div v-if="playerIndex < 3" class="medal-icon">
+                        {{
+                          playerIndex === 0
+                            ? "🥇"
+                            : playerIndex === 1
+                              ? "🥈"
+                              : "🥉"
+                        }}
+                      </div>
+                      <div v-else class="rank-num-plain">
+                        {{ playerIndex + 1 }}
+                      </div>
+                    </td>
+                    <td>
+                      <div class="player-cell">
+                        <img
+                          v-if="player.roleInfo?.headImg"
+                          :src="player.roleInfo.headImg"
+                          class="avatar-xs"
+                        />
+                        <div v-else class="avatar-placeholder-xs">
+                          {{ player.roleInfo?.name?.charAt(0) || "?" }}
+                        </div>
+                        <span class="player-name-s2">{{
+                          player.roleInfo?.name
+                        }}</span>
+                      </div>
+                    </td>
+                    <td>
+                      <div class="bar-cell">
+                        <div class="bar-val red">{{ player.killCnt }}</div>
+                        <div class="progress-bg">
+                          <div
+                            class="progress-fill red"
+                            :style="{
+                              width: `${getPercent(player.killCnt, getMaxKills(monthlyBattleRecords.ownClub))}%`,
+                            }"
+                          ></div>
+                        </div>
+                      </div>
+                    </td>
+                    <td>{{ player.mCKCnt || 0 }}</td>
+                    <td>{{ player.carCnt || 0 }}</td>
+                    <td>{{ player.reviveCnt }}</td>
+                    <td>{{ player.battleCount }}次</td>
+                    <td class="kd-val">{{ player.kd }}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 本月统计空状态 -->
+      <div v-else-if="currentStyle === 'month'" class="empty-state">
+        <n-empty description="当月暂无蟠桃园战绩数据" size="large">
+          <template #icon>
+            <n-icon>
+              <DocumentText />
+            </n-icon>
+          </template>
+        </n-empty>
       </div>
 
       <!-- 战绩列表 -->
@@ -1317,13 +1587,33 @@ const getLastSunday = () => {
   return `${targetYear}/${targetMonth}/${targetDay}`;
 };
 
+// 获取当前月份标签（YYYY年MM月）
+const getCurrentMonthLabel = () => {
+  const now = new Date();
+  return `${now.getFullYear()}年${now.getMonth() + 1}月`;
+};
+
+// 获取当月所有周日日期（YYYY/MM/DD）
+const getCurrentMonthSundays = () => {
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = now.getMonth();
+  const sundays = [];
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  for (let day = 1; day <= daysInMonth; day++) {
+    const date = new Date(year, month, day);
+    if (date.getDay() === 0) {
+      sundays.push(
+        `${year}/${String(month + 1).padStart(2, "0")}/${String(day).padStart(2, "0")}`,
+      );
+    }
+  }
+  return sundays;
+};
+
 const currentStyle = ref(
   localStorage.getItem("peach_battle_records_style") || "default",
 );
-
-watch(currentStyle, (newStyle) => {
-  localStorage.setItem("peach_battle_records_style", newStyle);
-});
 
 const exportDom = ref(null);
 
@@ -1332,8 +1622,23 @@ const tokenStore = useTokenStore();
 
 const loading = ref(false);
 const battleRecords = ref(null);
+const monthlyBattleRecords = ref(null);
 
 const queryDate = ref(getLastSunday());
+
+watch(currentStyle, (newStyle) => {
+  localStorage.setItem("peach_battle_records_style", newStyle);
+  if (newStyle === "month") {
+    if (
+      !monthlyBattleRecords.value ||
+      monthlyBattleRecords.value.monthLabel !== getCurrentMonthLabel()
+    ) {
+      fetchMonthlyBattleRecords();
+    }
+  } else if (!battleRecords.value) {
+    fetchBattleRecords();
+  }
+});
 
 // 格式化战力
 const formatPower = (power) => {
@@ -1631,14 +1936,208 @@ const fetchBattleRecords = async () => {
   }
 };
 
+// 查询当月自己俱乐部所有人三次周日战绩总和
+const fetchMonthlyBattleRecords = async () => {
+  if (!tokenStore.selectedToken) {
+    message.warning("请先选择游戏角色");
+    return;
+  }
+  const tokenId = tokenStore.selectedToken.id;
+  if (tokenStore.getWebSocketStatus(tokenId) !== "connected") {
+    message.error("WebSocket未连接，无法查询战绩");
+    return;
+  }
+
+  loading.value = true;
+  try {
+    const payloadTaskRes = await tokenStore.sendMessageWithPromise(
+      tokenId,
+      "legion_getpayloadtask",
+      {},
+      10000,
+    );
+    if (!payloadTaskRes) {
+      message.error("未获取到对战俱乐部");
+      return;
+    }
+    const firstLegionId = payloadTaskRes.firstLegionId;
+    if (!firstLegionId) {
+      message.error("未获取到俱乐部ID");
+      return;
+    }
+
+    const payloadrecord = await tokenStore.sendMessageWithPromise(
+      tokenId,
+      "legion_getpayloadrecord",
+      {},
+      10000,
+    );
+    if (!payloadrecord) {
+      message.error("未获取到对战俱乐部");
+      return;
+    }
+    const enemyLegionMap = payloadrecord.enemyLegionMap || {};
+
+    // 当月周日中取有蟠桃园对战记录的前三次
+    const battleDates = getCurrentMonthSundays()
+      .filter((date) => Boolean(enemyLegionMap[formatDateToShort(date)]))
+      .slice(0, 3);
+
+    if (battleDates.length === 0) {
+      monthlyBattleRecords.value = null;
+      message.warning("当月暂无蟠桃园对战记录");
+      return;
+    }
+
+    const firstLegionIdInfo = await tokenStore.sendMessageWithPromise(
+      tokenId,
+      "legion_getinfobyid",
+      { legionId: firstLegionId },
+      10000,
+    );
+
+    const memberMap = new Map();
+    const recordDates = [];
+
+    for (const date of battleDates) {
+      const result = await tokenStore.sendMessageWithPromise(
+        tokenId,
+        "legion_getpayloadkillrecord",
+        { date: formatDateToShort(date) },
+        10000,
+      );
+      const records = result?.recordsMap?.[Number(firstLegionId)];
+      if (!Array.isArray(records) || records.length === 0) {
+        continue;
+      }
+      recordDates.push(date);
+
+      records.forEach((player) => {
+        const roleInfo = player.roleInfo || {};
+        const key = roleInfo.roleId ?? roleInfo.name ?? "unknown";
+        if (!memberMap.has(key)) {
+          memberMap.set(key, {
+            roleInfo,
+            killCnt: 0,
+            mCKCnt: 0,
+            carCnt: 0,
+            reviveCnt: 0,
+            battleCount: 0,
+          });
+        }
+        const member = memberMap.get(key);
+        if (player.roleInfo) {
+          member.roleInfo = player.roleInfo;
+        }
+        member.killCnt += player.killCnt || 0;
+        member.mCKCnt += player.mCKCnt || 0;
+        member.carCnt += player.carCnt || 0;
+        member.reviveCnt += player.reviveCnt || 0;
+        member.battleCount += 1;
+      });
+    }
+
+    if (memberMap.size === 0) {
+      monthlyBattleRecords.value = null;
+      message.warning("当月暂无蟠桃园战绩数据");
+      return;
+    }
+
+    const processedMembers = Array.from(memberMap.values()).map((member) => ({
+      ...member,
+      kd:
+        member.reviveCnt > 0
+          ? Number.parseFloat((member.killCnt / member.reviveCnt).toFixed(2))
+          : 0,
+    }));
+
+    const totalKills = processedMembers.reduce(
+      (sum, player) => sum + (player.killCnt || 0),
+      0,
+    );
+    const totalRevives = processedMembers.reduce(
+      (sum, player) => sum + (player.reviveCnt || 0),
+      0,
+    );
+    const totalMCK = processedMembers.reduce(
+      (sum, player) => sum + (player.mCKCnt || 0),
+      0,
+    );
+    const totalCar = processedMembers.reduce(
+      (sum, player) => sum + (player.carCnt || 0),
+      0,
+    );
+    const totalKD =
+      totalRevives > 0
+        ? Number.parseFloat((totalKills / totalRevives).toFixed(2))
+        : 0;
+    const avgKills =
+      processedMembers.length > 0
+        ? Number.parseFloat((totalKills / processedMembers.length).toFixed(1))
+        : 0;
+
+    const killRank = [...processedMembers].sort(
+      (a, b) => (b.killCnt || 0) - (a.killCnt || 0),
+    );
+    const kdRank = [...processedMembers].sort(
+      (a, b) => b.kd - a.kd || (b.killCnt || 0) - (a.killCnt || 0),
+    );
+    const reviveRank = [...processedMembers].sort(
+      (a, b) => (b.reviveCnt || 0) - (a.reviveCnt || 0),
+    );
+    const killStreakRank = [...processedMembers].sort(
+      (a, b) => (b.mCKCnt || 0) - (a.mCKCnt || 0),
+    );
+
+    monthlyBattleRecords.value = {
+      monthLabel: getCurrentMonthLabel(),
+      dates: recordDates,
+      ownClub: {
+        id: firstLegionId,
+        name: firstLegionIdInfo?.legionData?.name || "我方俱乐部",
+        serverId: firstLegionIdInfo?.legionData?.serverId || "",
+        logo: firstLegionIdInfo?.legionData?.logo || "",
+        quenchNum: firstLegionIdInfo?.legionData?.quenchNum || 0,
+        memberCount: processedMembers.length,
+        totalKills,
+        totalRevives,
+        totalKD,
+        totalMCK,
+        totalCar,
+        avgKills,
+        killRank,
+        kdRank,
+        reviveRank,
+        killStreakRank,
+      },
+    };
+
+    message.success("本月战绩统计加载成功");
+  } catch (error) {
+    console.error("查询本月战绩失败:", error);
+    message.error(`查询失败: ${error.message}`);
+    monthlyBattleRecords.value = null;
+  } finally {
+    loading.value = false;
+  }
+};
+
 // 刷新战绩
 const handleRefresh = () => {
-  fetchBattleRecords();
+  if (currentStyle.value === "month") {
+    fetchMonthlyBattleRecords();
+  } else {
+    fetchBattleRecords();
+  }
 };
 
 // 导出战绩
 const handleExport = async () => {
-  if (!battleRecords.value) {
+  const hasExportData =
+    currentStyle.value === "month"
+      ? Boolean(monthlyBattleRecords.value)
+      : Boolean(battleRecords.value);
+  if (!hasExportData) {
     message.warning("没有可导出的数据");
     return;
   }
@@ -1692,7 +2191,10 @@ const exportToImage = async () => {
     });
 
     // 6. Canvas转图片链接并下载
-    const filename = `${queryDate.value.replace("/", "年").replace("/", "月")}日蟠桃园战报.png`;
+    const filename =
+      currentStyle.value === "month"
+        ? `${monthlyBattleRecords.value?.monthLabel || getCurrentMonthLabel()}蟠桃园月度战报.png`
+        : `${queryDate.value.replace("/", "年").replace("/", "月")}日蟠桃园战报.png`;
     downloadCanvasAsImage(canvas, filename);
   } catch (err) {
     console.error("DOM转图片失败：", err);
@@ -1706,12 +2208,17 @@ const exportToImage = async () => {
 // 暴露方法给父组件
 defineExpose({
   fetchBattleRecords,
+  fetchMonthlyBattleRecords,
 });
 
 // 挂载后自动拉取
 onMounted(() => {
   queryDate.value = getLastSunday();
-  fetchBattleRecords();
+  if (currentStyle.value === "month") {
+    fetchMonthlyBattleRecords();
+  } else {
+    fetchBattleRecords();
+  }
 });
 </script>
 
@@ -2884,5 +3391,85 @@ onMounted(() => {
 
 .opponent-column.style-2 .summary-title {
   background: #e53935;
+}
+
+/* 本月统计 */
+.style-month-wrapper {
+  background: #eef2f7;
+  padding: 20px;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  border-radius: 8px;
+
+  .battle-header {
+    background: #fff;
+    border-bottom: 1px solid #ddd;
+  }
+}
+
+.month-club-info {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 0 10px;
+  margin-top: 10px;
+}
+
+.month-club-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.month-club-logo {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid #e0e0e0;
+}
+
+.month-club-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.month-date-list {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.month-date-label {
+  font-size: 12px;
+  color: #888;
+}
+
+.month-date-tag {
+  background: #e8f0fe;
+  color: #4285f4;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 10px;
+}
+
+.month-column {
+  border: 1px solid #e0e0e0;
+}
+
+.month-dashboard-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+@media (max-width: 768px) {
+  .month-dashboard-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
 }
 </style>
