@@ -1857,6 +1857,8 @@ const fetchMonthlyBattleRecords = async () => {
       return;
     }
     const enemyLegionMap = payloadrecord.enemyLegionMap || {};
+    // 胜负结算标记：短日期(YYMMDD) -> true 胜 / false 负
+    const resultMap = payloadrecord.result || {};
 
     // 当月周日中取有蟠桃园对战记录的前三次
     const battleDates = getCurrentMonthSundays()
@@ -1878,7 +1880,6 @@ const fetchMonthlyBattleRecords = async () => {
       ),
       ...battleDates.map(async (date) => {
         const shortDate = formatDateToShort(date);
-        const enemyLegionId = enemyLegionMap[shortDate]?.id;
         try {
           const killResult = await tokenStore.sendMessageWithPromise(
             tokenId,
@@ -1886,7 +1887,7 @@ const fetchMonthlyBattleRecords = async () => {
             { date: shortDate },
             10000,
           );
-          return { date, enemyLegionId, killResult };
+          return { date, shortDate, killResult };
         } catch (error) {
           console.error(`查询 ${date} 战绩失败:`, error);
           return null;
@@ -1906,23 +1907,15 @@ const fetchMonthlyBattleRecords = async () => {
       if (!Array.isArray(ownRecords) || ownRecords.length === 0) {
         continue;
       }
-      const enemyLegionId = item.enemyLegionId;
-      const opponentRecords = enemyLegionId
-        ? recordsMap[Number(enemyLegionId)] || []
-        : [];
-
-      const ownKills = ownRecords.reduce(
-        (sum, player) => sum + (player.killCnt || 0),
-        0,
-      );
-      const opponentKills = opponentRecords.reduce(
-        (sum, player) => sum + (player.killCnt || 0),
-        0,
-      );
-
+      // 胜负以对局结算标记为准，未结算的日期不计入胜负
+      if (
+        !Object.prototype.hasOwnProperty.call(resultMap, item.shortDate)
+      ) {
+        continue;
+      }
       dateDetails.push({
         date: item.date,
-        isWin: ownKills > opponentKills,
+        isWin: Boolean(resultMap[item.shortDate]),
       });
 
       ownRecords.forEach((player) => {
