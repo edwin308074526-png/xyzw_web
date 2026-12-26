@@ -3413,9 +3413,10 @@ onMounted(() => {
 .month-member-cell {
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   gap: 10px;
   min-width: 0;
+  padding-left: 58px;
 }
 
 .month-avatar {
@@ -3442,6 +3443,7 @@ onMounted(() => {
 
 .month-member-text {
   display: flex;
+  flex: 1;
   flex-direction: column;
   align-items: flex-start;
   gap: 1px;
@@ -3450,7 +3452,7 @@ onMounted(() => {
 }
 
 .month-member-name {
-  max-width: 190px;
+  max-width: 100%;
   font-size: 14px;
   font-weight: 700;
   line-height: 1.3;
@@ -3494,8 +3496,12 @@ onMounted(() => {
     padding-right: 4px;
   }
 
+  .month-member-cell {
+    padding-left: 0;
+  }
+
   .month-member-name {
-    max-width: 110px;
+    max-width: 100%;
   }
 }
 </style>
