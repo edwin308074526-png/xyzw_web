@@ -144,9 +144,6 @@
                 >
               </div>
             </div>
-            <div v-if="playerDisplayName" class="report-brand">
-              {{ playerDisplayName }}
-            </div>
           </div>
 
           <div class="monthly-table-wrapper">
@@ -210,52 +207,6 @@
                   >
                     {{ Number(player.kd).toFixed(2) }}
                   </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-
-          <div
-            v-if="monthlyBattleRecords.dateDetails.length"
-            class="monthly-detail-section"
-          >
-            <div class="detail-section-title">场次明细</div>
-            <table class="monthly-table detail-table">
-              <colgroup>
-                <col style="width: 12%" />
-                <col style="width: 26%" />
-                <col style="width: 14%" />
-                <col style="width: 16%" />
-                <col style="width: 16%" />
-                <col style="width: 16%" />
-              </colgroup>
-              <thead>
-                <tr>
-                  <th>日期</th>
-                  <th>对手俱乐部</th>
-                  <th>胜负</th>
-                  <th>我方击杀</th>
-                  <th>对手击杀</th>
-                  <th>我方复活</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr
-                  v-for="item in monthlyBattleRecords.dateDetails"
-                  :key="item.date"
-                >
-                  <td>{{ item.shortDate }}</td>
-                  <td class="detail-opponent">{{ item.opponentName }}</td>
-                  <td>
-                    <span
-                      class="result-badge"
-                      :class="item.isWin ? 'win' : 'lose'"
-                      >{{ item.isWin ? "胜" : "负" }}</span
-                    >
-                  </td>
-                  <td class="num-kill">{{ item.ownKills }}</td>
-                  <td class="num-kill">{{ item.opponentKills }}</td>
-                  <td class="num-revive">{{ item.ownRevives }}</td>
                 </tr>
               </tbody>
             </table>
@@ -1471,7 +1422,7 @@ import { Copy, DocumentText, Refresh } from "@vicons/ionicons5";
 
 import html2canvas from "html2canvas";
 import { NRadioButton, NRadioGroup, useMessage } from "naive-ui";
-import { computed, onMounted, ref, watch } from "vue";
+import { onMounted, ref, watch } from "vue";
 import { useTokenStore } from "@/stores/tokenStore";
 import { isSameGameValue } from "@/utils/gameValue.js";
 
@@ -1541,16 +1492,6 @@ const exportDom = ref(null);
 
 const message = useMessage();
 const tokenStore = useTokenStore();
-
-const playerDisplayName = computed(() => {
-  const roleInfo = tokenStore.selectedTokenRoleInfo;
-  return (
-    roleInfo?.role?.name ||
-    roleInfo?.name ||
-    tokenStore.selectedToken?.name ||
-    ""
-  );
-});
 
 const loading = ref(false);
 const battleRecords = ref(null);
@@ -1932,23 +1873,13 @@ const fetchMonthlyBattleRecords = async () => {
         const shortDate = formatDateToShort(date);
         const enemyLegionId = enemyLegionMap[shortDate]?.id;
         try {
-          const [killResult, enemyInfo] = await Promise.all([
-            tokenStore.sendMessageWithPromise(
-              tokenId,
-              "legion_getpayloadkillrecord",
-              { date: shortDate },
-              10000,
-            ),
-            enemyLegionId
-              ? tokenStore.sendMessageWithPromise(
-                  tokenId,
-                  "legion_getinfobyid",
-                  { legionId: enemyLegionId },
-                  10000,
-                )
-              : Promise.resolve(null),
-          ]);
-          return { date, shortDate, enemyLegionId, killResult, enemyInfo };
+          const killResult = await tokenStore.sendMessageWithPromise(
+            tokenId,
+            "legion_getpayloadkillrecord",
+            { date: shortDate },
+            10000,
+          );
+          return { date, enemyLegionId, killResult };
         } catch (error) {
           console.error(`查询 ${date} 战绩失败:`, error);
           return null;
@@ -1977,10 +1908,6 @@ const fetchMonthlyBattleRecords = async () => {
         (sum, player) => sum + (player.killCnt || 0),
         0,
       );
-      const ownRevives = ownRecords.reduce(
-        (sum, player) => sum + (player.reviveCnt || 0),
-        0,
-      );
       const opponentKills = opponentRecords.reduce(
         (sum, player) => sum + (player.killCnt || 0),
         0,
@@ -1988,13 +1915,6 @@ const fetchMonthlyBattleRecords = async () => {
 
       dateDetails.push({
         date: item.date,
-        shortDate: item.shortDate,
-        opponentName:
-          item.enemyInfo?.legionData?.name ||
-          (enemyLegionId ? `俱乐部${enemyLegionId}` : "未知对手"),
-        ownKills,
-        ownRevives,
-        opponentKills,
         isWin: ownKills > opponentKills,
       });
 
@@ -3410,16 +3330,6 @@ onMounted(() => {
   font-weight: 700;
 }
 
-.report-brand {
-  flex-shrink: 0;
-  padding-top: 2px;
-  font-size: 22px;
-  font-weight: 800;
-  letter-spacing: 0.5px;
-  color: #17755b;
-  white-space: nowrap;
-}
-
 .monthly-table-wrapper {
   background: #fff;
 }
@@ -3558,45 +3468,6 @@ onMounted(() => {
   color: #c96455;
 }
 
-.monthly-detail-section {
-  border-top: 1px solid #eef4f2;
-}
-
-.detail-section-title {
-  padding: 14px 22px 10px;
-  font-size: 13px;
-  font-weight: 700;
-  color: #3f4c48;
-}
-
-.detail-table {
-  .detail-opponent {
-    color: #3c4844;
-  }
-}
-
-.result-badge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 34px;
-  height: 20px;
-  padding: 0 10px;
-  border-radius: 999px;
-  font-size: 12px;
-  font-weight: 700;
-  line-height: 1;
-  color: #fff;
-
-  &.win {
-    background: #2e9b70;
-  }
-
-  &.lose {
-    background: #e2412c;
-  }
-}
-
 @media (max-width: 768px) {
   .monthly-report-head {
     padding: 18px 16px 14px;
@@ -3604,10 +3475,6 @@ onMounted(() => {
 
   .report-title-line {
     font-size: 21px;
-  }
-
-  .report-brand {
-    font-size: 17px;
   }
 
   .monthly-table th,
