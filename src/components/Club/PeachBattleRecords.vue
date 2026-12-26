@@ -200,7 +200,12 @@
                   </td>
                   <td>{{ player.battleCount }}</td>
                   <td class="num-kill">{{ player.killCnt }}</td>
-                  <td class="num-revive">{{ player.reviveCnt }}</td>
+                  <td
+                    class="num-revive"
+                    :class="{ 'revive-low': (player.reviveCnt || 0) <= 10 }"
+                  >
+                    {{ player.reviveCnt }}
+                  </td>
                   <td
                     class="month-kd"
                     :class="Number(player.kd) >= 1 ? 'kd-good' : 'kd-bad'"
@@ -3353,7 +3358,7 @@ onMounted(() => {
   }
 
   td {
-    padding: 8px 10px;
+    padding: 5px 10px;
     font-size: 14px;
     color: #3c4844;
     text-align: center;
@@ -3369,6 +3374,10 @@ onMounted(() => {
   td.num-revive {
     color: #3d97a8;
     font-weight: 700;
+  }
+
+  td.num-revive.revive-low {
+    color: #d4574f;
   }
 
   td.month-kd {
@@ -3409,23 +3418,23 @@ onMounted(() => {
 
 .month-avatar {
   flex-shrink: 0;
-  width: 38px;
-  height: 38px;
+  width: 32px;
+  height: 32px;
   border-radius: 50%;
   object-fit: cover;
 }
 
 .month-avatar-placeholder {
   flex-shrink: 0;
-  width: 38px;
-  height: 38px;
+  width: 32px;
+  height: 32px;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
   background: #e3f2ed;
   color: #3c7f69;
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 700;
 }
 
