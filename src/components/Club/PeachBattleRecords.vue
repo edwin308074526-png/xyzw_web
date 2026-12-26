@@ -106,237 +106,159 @@
         ref="exportDom"
         class="records-wrapper"
       >
-        <div class="style-month-wrapper">
-          <div class="battle-header">
-            <h2>
-              {{ monthlyBattleRecords.monthLabel }}
-              {{ monthlyBattleRecords.ownClub.name }} 蟠桃大会月度战绩统计
-            </h2>
-            <div class="month-club-info">
-              <div class="month-club-meta">
-                <img
-                  v-if="monthlyBattleRecords.ownClub.logo"
-                  :src="monthlyBattleRecords.ownClub.logo"
-                  :alt="monthlyBattleRecords.ownClub.name"
-                  class="month-club-logo"
-                />
-                <div class="month-club-text">
-                  <div class="club-name">
-                    {{ monthlyBattleRecords.ownClub.serverId }}服
-                    {{ monthlyBattleRecords.ownClub.name }}
-                  </div>
-                  <div class="club-power">
-                    {{ monthlyBattleRecords.ownClub.memberCount }}人 |
-                    {{ monthlyBattleRecords.ownClub.quenchNum }}红
-                  </div>
-                </div>
+        <div class="monthly-report">
+          <div class="monthly-report-head">
+            <div class="report-head-main">
+              <div class="report-title-line">
+                <span>{{ monthlyBattleRecords.monthLabel }}</span>
+                <span>{{ monthlyBattleRecords.ownClub.name }}</span>
+                <span class="report-title-dot">·</span>
+                <span>月度战报</span>
               </div>
-              <div class="month-date-list">
-                <span class="month-date-label"
-                  >已统计 {{ monthlyBattleRecords.dates.length }} 次周日：</span
-                >
+              <div class="report-subtitle">
                 <span
-                  v-for="date in monthlyBattleRecords.dates"
-                  :key="date"
-                  class="month-date-tag"
-                  >{{ date.slice(5) }}</span
+                  >已统计 {{ monthlyBattleRecords.dateDetails.length }} 场</span
+                >
+                <span class="sep">·</span>
+                <span
+                  >{{ monthlyBattleRecords.winCount }} 胜
+                  {{ monthlyBattleRecords.lossCount }} 负</span
+                >
+                <span class="sep">·</span>
+                <span
+                  >{{ monthlyBattleRecords.ownClub.memberCount }} 名成员</span
+                >
+                <span class="sep">·</span>
+                <span
+                  >击杀
+                  <b class="num-kill">{{
+                    monthlyBattleRecords.ownClub.totalKills
+                  }}</b></span
+                >
+                <span class="sep">·</span>
+                <span
+                  >复活
+                  <b class="num-revive">{{
+                    monthlyBattleRecords.ownClub.totalRevives
+                  }}</b></span
                 >
               </div>
+            </div>
+            <div v-if="playerDisplayName" class="report-brand">
+              {{ playerDisplayName }}
             </div>
           </div>
 
-          <div class="club-column own-column style-2 month-column">
-            <div class="style2-header">
-              <div class="style2-title">
-                <span class="trophy-icon">🏆</span>
-                <div class="title-text">
-                  <h2>{{ monthlyBattleRecords.ownClub.name }}</h2>
-                  <div class="date-text">本月战绩（三次周日总和）</div>
-                </div>
-              </div>
-            </div>
-
-            <!-- Stats -->
-            <div class="style2-dashboard">
-              <div class="month-dashboard-grid">
-                <div class="stat-card-mini">
-                  <div class="stat-label-mini">总 K/D</div>
-                  <div class="stat-value-mini">
-                    {{ monthlyBattleRecords.ownClub.totalKD }}
-                  </div>
-                </div>
-                <div class="stat-card-mini">
-                  <div class="stat-label-mini">总击杀</div>
-                  <div class="stat-value-mini danger-text">
-                    {{ monthlyBattleRecords.ownClub.totalKills }}
-                  </div>
-                </div>
-                <div class="stat-card-mini">
-                  <div class="stat-label-mini">总复活</div>
-                  <div class="stat-value-mini warning-text">
-                    {{ monthlyBattleRecords.ownClub.totalRevives }}
-                  </div>
-                </div>
-                <div class="stat-card-mini">
-                  <div class="stat-label-mini">人均击杀</div>
-                  <div class="stat-value-mini purple-text">
-                    {{ monthlyBattleRecords.ownClub.avgKills }}
-                  </div>
-                </div>
-                <div class="stat-card-mini">
-                  <div class="stat-label-mini">总连杀</div>
-                  <div class="stat-value-mini">
-                    {{ monthlyBattleRecords.ownClub.totalMCK }}
-                  </div>
-                </div>
-                <div class="stat-card-mini">
-                  <div class="stat-label-mini">总抢船</div>
-                  <div class="stat-value-mini">
-                    {{ monthlyBattleRecords.ownClub.totalCar }}
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <!-- Rankings -->
-            <div class="style2-rankings-row">
-              <div class="summary-card">
-                <div class="summary-title">击杀 Top3</div>
-                <div
-                  v-for="(player, playerIndex) in monthlyBattleRecords.ownClub.killRank.slice(
-                    0,
-                    3,
-                  )"
-                  :key="`month-kill-${playerIndex}`"
-                  class="top3-item"
+          <div class="monthly-table-wrapper">
+            <table class="monthly-table">
+              <colgroup>
+                <col style="width: 10%" />
+                <col style="width: 32%" />
+                <col style="width: 16%" />
+                <col style="width: 14%" />
+                <col style="width: 14%" />
+                <col style="width: 14%" />
+              </colgroup>
+              <thead>
+                <tr>
+                  <th>排名</th>
+                  <th>成员</th>
+                  <th>出场场次</th>
+                  <th>总击杀</th>
+                  <th>总复活</th>
+                  <th>K/D</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr
+                  v-for="(player, playerIndex) in monthlyBattleRecords
+                    .ownClub.killRank"
+                  :key="`month-row-${
+                    player.roleInfo?.roleId ||
+                    player.roleInfo?.name ||
+                    playerIndex
+                  }`"
                 >
-                  <span class="top3-name">{{ player.roleInfo?.name }}</span>
-                  <span class="top3-value">{{ player.killCnt }}</span>
-                </div>
-              </div>
-
-              <div class="summary-card">
-                <div class="summary-title">KD Top3</div>
-                <div
-                  v-for="(player, playerIndex) in monthlyBattleRecords.ownClub.kdRank.slice(
-                    0,
-                    3,
-                  )"
-                  :key="`month-kd-${playerIndex}`"
-                  class="top3-item"
-                >
-                  <span class="top3-name">{{ player.roleInfo?.name }}</span>
-                  <span class="top3-value">{{ player.kd }}</span>
-                </div>
-              </div>
-
-              <div class="summary-card">
-                <div class="summary-title">复活 Top3</div>
-                <div
-                  v-for="(player, playerIndex) in monthlyBattleRecords.ownClub.reviveRank.slice(
-                    0,
-                    3,
-                  )"
-                  :key="`month-revive-${playerIndex}`"
-                  class="top3-item"
-                >
-                  <span class="top3-name">{{ player.roleInfo?.name }}</span>
-                  <span class="top3-value">{{ player.reviveCnt }}</span>
-                </div>
-              </div>
-
-              <div class="summary-card">
-                <div class="summary-title">连杀 Top3</div>
-                <div
-                  v-for="(player, playerIndex) in monthlyBattleRecords.ownClub.killStreakRank.slice(
-                    0,
-                    3,
-                  )"
-                  :key="`month-killstreak-${playerIndex}`"
-                  class="top3-item"
-                >
-                  <span class="top3-name">{{ player.roleInfo?.name }}</span>
-                  <span class="top3-value">{{ player.mCKCnt }}</span>
-                </div>
-              </div>
-            </div>
-
-            <!-- Table -->
-            <div class="style2-table-wrapper">
-              <table class="style2-table">
-                <thead>
-                  <tr>
-                    <th>排名</th>
-                    <th>成员</th>
-                    <th>击杀</th>
-                    <th>连杀</th>
-                    <th>抢船</th>
-                    <th>复活</th>
-                    <th>参战</th>
-                    <th>K/D</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr
-                    v-for="(player, playerIndex) in monthlyBattleRecords
-                      .ownClub.killRank"
-                    :key="`month-row-${
-                      player.roleInfo?.roleId ||
-                      player.roleInfo?.name ||
-                      playerIndex
-                    }`"
+                  <td class="rank-cell">{{ playerIndex + 1 }}</td>
+                  <td>
+                    <div class="month-member-cell">
+                      <img
+                        v-if="player.roleInfo?.headImg"
+                        :src="player.roleInfo.headImg"
+                        class="month-avatar"
+                        @error="handleImageError"
+                      />
+                      <div v-else class="month-avatar-placeholder">
+                        {{ player.roleInfo?.name?.charAt(0) || "?" }}
+                      </div>
+                      <div class="month-member-text">
+                        <div class="month-member-name">
+                          {{ player.roleInfo?.name || "未知" }}
+                        </div>
+                        <div class="month-member-id">
+                          ID:{{ player.roleInfo?.roleId || "-" }}
+                        </div>
+                      </div>
+                    </div>
+                  </td>
+                  <td>{{ player.battleCount }}</td>
+                  <td class="num-kill">{{ player.killCnt }}</td>
+                  <td class="num-revive">{{ player.reviveCnt }}</td>
+                  <td
+                    class="month-kd"
+                    :class="Number(player.kd) >= 1 ? 'kd-good' : 'kd-bad'"
                   >
-                    <td>
-                      <div v-if="playerIndex < 3" class="medal-icon">
-                        {{
-                          playerIndex === 0
-                            ? "🥇"
-                            : playerIndex === 1
-                              ? "🥈"
-                              : "🥉"
-                        }}
-                      </div>
-                      <div v-else class="rank-num-plain">
-                        {{ playerIndex + 1 }}
-                      </div>
-                    </td>
-                    <td>
-                      <div class="player-cell">
-                        <img
-                          v-if="player.roleInfo?.headImg"
-                          :src="player.roleInfo.headImg"
-                          class="avatar-xs"
-                        />
-                        <div v-else class="avatar-placeholder-xs">
-                          {{ player.roleInfo?.name?.charAt(0) || "?" }}
-                        </div>
-                        <span class="player-name-s2">{{
-                          player.roleInfo?.name
-                        }}</span>
-                      </div>
-                    </td>
-                    <td>
-                      <div class="bar-cell">
-                        <div class="bar-val red">{{ player.killCnt }}</div>
-                        <div class="progress-bg">
-                          <div
-                            class="progress-fill red"
-                            :style="{
-                              width: `${getPercent(player.killCnt, getMaxKills(monthlyBattleRecords.ownClub))}%`,
-                            }"
-                          ></div>
-                        </div>
-                      </div>
-                    </td>
-                    <td>{{ player.mCKCnt || 0 }}</td>
-                    <td>{{ player.carCnt || 0 }}</td>
-                    <td>{{ player.reviveCnt }}</td>
-                    <td>{{ player.battleCount }}次</td>
-                    <td class="kd-val">{{ player.kd }}</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
+                    {{ Number(player.kd).toFixed(2) }}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div
+            v-if="monthlyBattleRecords.dateDetails.length"
+            class="monthly-detail-section"
+          >
+            <div class="detail-section-title">场次明细</div>
+            <table class="monthly-table detail-table">
+              <colgroup>
+                <col style="width: 12%" />
+                <col style="width: 26%" />
+                <col style="width: 14%" />
+                <col style="width: 16%" />
+                <col style="width: 16%" />
+                <col style="width: 16%" />
+              </colgroup>
+              <thead>
+                <tr>
+                  <th>日期</th>
+                  <th>对手俱乐部</th>
+                  <th>胜负</th>
+                  <th>我方击杀</th>
+                  <th>对手击杀</th>
+                  <th>我方复活</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr
+                  v-for="item in monthlyBattleRecords.dateDetails"
+                  :key="item.date"
+                >
+                  <td>{{ item.shortDate }}</td>
+                  <td class="detail-opponent">{{ item.opponentName }}</td>
+                  <td>
+                    <span
+                      class="result-badge"
+                      :class="item.isWin ? 'win' : 'lose'"
+                      >{{ item.isWin ? "胜" : "负" }}</span
+                    >
+                  </td>
+                  <td class="num-kill">{{ item.ownKills }}</td>
+                  <td class="num-kill">{{ item.opponentKills }}</td>
+                  <td class="num-revive">{{ item.ownRevives }}</td>
+                </tr>
+              </tbody>
+            </table>
           </div>
         </div>
       </div>
@@ -1549,7 +1471,7 @@ import { Copy, DocumentText, Refresh } from "@vicons/ionicons5";
 
 import html2canvas from "html2canvas";
 import { NRadioButton, NRadioGroup, useMessage } from "naive-ui";
-import { onMounted, ref, watch } from "vue";
+import { computed, onMounted, ref, watch } from "vue";
 import { useTokenStore } from "@/stores/tokenStore";
 import { isSameGameValue } from "@/utils/gameValue.js";
 
@@ -1619,6 +1541,16 @@ const exportDom = ref(null);
 
 const message = useMessage();
 const tokenStore = useTokenStore();
+
+const playerDisplayName = computed(() => {
+  const roleInfo = tokenStore.selectedTokenRoleInfo;
+  return (
+    roleInfo?.role?.name ||
+    roleInfo?.name ||
+    tokenStore.selectedToken?.name ||
+    ""
+  );
+});
 
 const loading = ref(false);
 const battleRecords = ref(null);
@@ -1989,38 +1921,90 @@ const fetchMonthlyBattleRecords = async () => {
       return;
     }
 
-    const firstLegionIdInfo = await tokenStore.sendMessageWithPromise(
-      tokenId,
-      "legion_getinfobyid",
-      { legionId: firstLegionId },
-      10000,
-    );
+    const [firstLegionIdInfo, ...dateResults] = await Promise.all([
+      tokenStore.sendMessageWithPromise(
+        tokenId,
+        "legion_getinfobyid",
+        { legionId: firstLegionId },
+        10000,
+      ),
+      ...battleDates.map(async (date) => {
+        const shortDate = formatDateToShort(date);
+        const enemyLegionId = enemyLegionMap[shortDate]?.id;
+        try {
+          const [killResult, enemyInfo] = await Promise.all([
+            tokenStore.sendMessageWithPromise(
+              tokenId,
+              "legion_getpayloadkillrecord",
+              { date: shortDate },
+              10000,
+            ),
+            enemyLegionId
+              ? tokenStore.sendMessageWithPromise(
+                  tokenId,
+                  "legion_getinfobyid",
+                  { legionId: enemyLegionId },
+                  10000,
+                )
+              : Promise.resolve(null),
+          ]);
+          return { date, shortDate, enemyLegionId, killResult, enemyInfo };
+        } catch (error) {
+          console.error(`查询 ${date} 战绩失败:`, error);
+          return null;
+        }
+      }),
+    ]);
 
     const memberMap = new Map();
-    const recordDates = [];
+    const dateDetails = [];
 
-    for (const date of battleDates) {
-      const result = await tokenStore.sendMessageWithPromise(
-        tokenId,
-        "legion_getpayloadkillrecord",
-        { date: formatDateToShort(date) },
-        10000,
-      );
-      const records = result?.recordsMap?.[Number(firstLegionId)];
-      if (!Array.isArray(records) || records.length === 0) {
+    for (const item of dateResults) {
+      if (!item?.killResult) {
         continue;
       }
-      recordDates.push(date);
+      const recordsMap = item.killResult.recordsMap || {};
+      const ownRecords = recordsMap[Number(firstLegionId)];
+      if (!Array.isArray(ownRecords) || ownRecords.length === 0) {
+        continue;
+      }
+      const enemyLegionId = item.enemyLegionId;
+      const opponentRecords = enemyLegionId
+        ? recordsMap[Number(enemyLegionId)] || []
+        : [];
 
-      records.forEach((player) => {
+      const ownKills = ownRecords.reduce(
+        (sum, player) => sum + (player.killCnt || 0),
+        0,
+      );
+      const ownRevives = ownRecords.reduce(
+        (sum, player) => sum + (player.reviveCnt || 0),
+        0,
+      );
+      const opponentKills = opponentRecords.reduce(
+        (sum, player) => sum + (player.killCnt || 0),
+        0,
+      );
+
+      dateDetails.push({
+        date: item.date,
+        shortDate: item.shortDate,
+        opponentName:
+          item.enemyInfo?.legionData?.name ||
+          (enemyLegionId ? `俱乐部${enemyLegionId}` : "未知对手"),
+        ownKills,
+        ownRevives,
+        opponentKills,
+        isWin: ownKills > opponentKills,
+      });
+
+      ownRecords.forEach((player) => {
         const roleInfo = player.roleInfo || {};
         const key = roleInfo.roleId ?? roleInfo.name ?? "unknown";
         if (!memberMap.has(key)) {
           memberMap.set(key, {
             roleInfo,
             killCnt: 0,
-            mCKCnt: 0,
-            carCnt: 0,
             reviveCnt: 0,
             battleCount: 0,
           });
@@ -2030,8 +2014,6 @@ const fetchMonthlyBattleRecords = async () => {
           member.roleInfo = player.roleInfo;
         }
         member.killCnt += player.killCnt || 0;
-        member.mCKCnt += player.mCKCnt || 0;
-        member.carCnt += player.carCnt || 0;
         member.reviveCnt += player.reviveCnt || 0;
         member.battleCount += 1;
       });
@@ -2059,56 +2041,24 @@ const fetchMonthlyBattleRecords = async () => {
       (sum, player) => sum + (player.reviveCnt || 0),
       0,
     );
-    const totalMCK = processedMembers.reduce(
-      (sum, player) => sum + (player.mCKCnt || 0),
-      0,
-    );
-    const totalCar = processedMembers.reduce(
-      (sum, player) => sum + (player.carCnt || 0),
-      0,
-    );
-    const totalKD =
-      totalRevives > 0
-        ? Number.parseFloat((totalKills / totalRevives).toFixed(2))
-        : 0;
-    const avgKills =
-      processedMembers.length > 0
-        ? Number.parseFloat((totalKills / processedMembers.length).toFixed(1))
-        : 0;
 
     const killRank = [...processedMembers].sort(
       (a, b) => (b.killCnt || 0) - (a.killCnt || 0),
     );
-    const kdRank = [...processedMembers].sort(
-      (a, b) => b.kd - a.kd || (b.killCnt || 0) - (a.killCnt || 0),
-    );
-    const reviveRank = [...processedMembers].sort(
-      (a, b) => (b.reviveCnt || 0) - (a.reviveCnt || 0),
-    );
-    const killStreakRank = [...processedMembers].sort(
-      (a, b) => (b.mCKCnt || 0) - (a.mCKCnt || 0),
-    );
+    const winCount = dateDetails.filter((item) => item.isWin).length;
 
     monthlyBattleRecords.value = {
       monthLabel: getCurrentMonthLabel(),
-      dates: recordDates,
+      dateDetails: [...dateDetails].reverse(),
+      winCount,
+      lossCount: dateDetails.length - winCount,
       ownClub: {
         id: firstLegionId,
         name: firstLegionIdInfo?.legionData?.name || "我方俱乐部",
-        serverId: firstLegionIdInfo?.legionData?.serverId || "",
-        logo: firstLegionIdInfo?.legionData?.logo || "",
-        quenchNum: firstLegionIdInfo?.legionData?.quenchNum || 0,
         memberCount: processedMembers.length,
         totalKills,
         totalRevives,
-        totalKD,
-        totalMCK,
-        totalCar,
-        avgKills,
         killRank,
-        kdRank,
-        reviveRank,
-        killStreakRank,
       },
     };
 
@@ -3394,82 +3344,280 @@ onMounted(() => {
 }
 
 /* 本月统计 */
-.style-month-wrapper {
-  background: #eef2f7;
-  padding: 20px;
-  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
-  border-radius: 8px;
+.monthly-report {
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 6px 24px rgba(22, 101, 82, 0.08);
+  overflow: hidden;
+  color: #26322e;
+  font-family:
+    "PingFang SC", "Microsoft YaHei", "Segoe UI", Tahoma, Geneva, Verdana,
+    sans-serif;
+}
 
-  .battle-header {
-    background: #fff;
-    border-bottom: 1px solid #ddd;
+.monthly-report-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 24px 28px 18px;
+  background: linear-gradient(120deg, #ffffff 0%, #f7fcfa 55%, #e9f7f2 100%);
+  border-bottom: 1px solid #eef4f2;
+}
+
+.report-head-main {
+  min-width: 0;
+}
+
+.report-title-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: 0.5px;
+  color: #17755b;
+}
+
+.report-title-dot {
+  color: #17755b;
+}
+
+.report-subtitle {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+  font-size: 13px;
+  color: #7a8884;
+  line-height: 1.5;
+
+  .sep {
+    color: #b5c1bd;
   }
 }
 
-.month-club-info {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  flex-wrap: wrap;
-  padding: 0 10px;
-  margin-top: 10px;
+.num-kill {
+  color: #d4574f;
+  font-weight: 700;
 }
 
-.month-club-meta {
+.num-revive {
+  color: #3d97a8;
+  font-weight: 700;
+}
+
+.report-brand {
+  flex-shrink: 0;
+  padding-top: 2px;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  color: #17755b;
+  white-space: nowrap;
+}
+
+.monthly-table-wrapper {
+  background: #fff;
+}
+
+.monthly-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+
+  thead {
+    background: #f5f9f8;
+  }
+
+  th {
+    padding: 13px 10px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #5f6e6a;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  td {
+    padding: 8px 10px;
+    font-size: 14px;
+    color: #3c4844;
+    text-align: center;
+    vertical-align: middle;
+    border-bottom: 1px solid #edf4f1;
+  }
+
+  td.num-kill {
+    color: #d4574f;
+    font-weight: 700;
+  }
+
+  td.num-revive {
+    color: #3d97a8;
+    font-weight: 700;
+  }
+
+  td.month-kd {
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  td.month-kd.kd-good {
+    color: #2d8a68;
+  }
+
+  td.month-kd.kd-bad {
+    color: #c96455;
+  }
+
+  tbody tr:nth-child(even) {
+    background: #f5f9f8;
+  }
+
+  tbody tr:last-child td {
+    border-bottom: none;
+  }
+}
+
+.rank-cell {
+  font-size: 15px;
+  font-weight: 700;
+  color: #2b3532;
+}
+
+.month-member-cell {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 10px;
+  min-width: 0;
 }
 
-.month-club-logo {
-  width: 44px;
-  height: 44px;
+.month-avatar {
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
   border-radius: 50%;
   object-fit: cover;
-  border: 1px solid #e0e0e0;
 }
 
-.month-club-text {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.month-date-list {
+.month-avatar-placeholder {
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
   display: flex;
   align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
+  justify-content: center;
+  background: #e3f2ed;
+  color: #3c7f69;
+  font-size: 15px;
+  font-weight: 700;
 }
 
-.month-date-label {
+.month-member-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  min-width: 0;
+  text-align: left;
+}
+
+.month-member-name {
+  max-width: 190px;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: #222d29;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.month-member-id {
+  font-size: 11px;
+  line-height: 1.25;
+  color: #8b9793;
+}
+
+.month-kd {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.kd-good {
+  color: #2d8a68;
+}
+
+.kd-bad {
+  color: #c96455;
+}
+
+.monthly-detail-section {
+  border-top: 1px solid #eef4f2;
+}
+
+.detail-section-title {
+  padding: 14px 22px 10px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #3f4c48;
+}
+
+.detail-table {
+  .detail-opponent {
+    color: #3c4844;
+  }
+}
+
+.result-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+  height: 20px;
+  padding: 0 10px;
+  border-radius: 999px;
   font-size: 12px;
-  color: #888;
-}
+  font-weight: 700;
+  line-height: 1;
+  color: #fff;
 
-.month-date-tag {
-  background: #e8f0fe;
-  color: #4285f4;
-  font-size: 12px;
-  font-weight: 600;
-  padding: 2px 8px;
-  border-radius: 10px;
-}
+  &.win {
+    background: #2e9b70;
+  }
 
-.month-column {
-  border: 1px solid #e0e0e0;
-}
-
-.month-dashboard-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
+  &.lose {
+    background: #e2412c;
+  }
 }
 
 @media (max-width: 768px) {
-  .month-dashboard-grid {
-    grid-template-columns: repeat(2, 1fr);
+  .monthly-report-head {
+    padding: 18px 16px 14px;
+  }
+
+  .report-title-line {
+    font-size: 21px;
+  }
+
+  .report-brand {
+    font-size: 17px;
+  }
+
+  .monthly-table th,
+  .monthly-table td {
+    padding-left: 4px;
+    padding-right: 4px;
+  }
+
+  .month-member-name {
+    max-width: 110px;
   }
 }
 </style>
