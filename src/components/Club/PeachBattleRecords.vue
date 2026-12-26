@@ -113,7 +113,7 @@
                 <span>{{ monthlyBattleRecords.monthLabel }}</span>
                 <span>{{ monthlyBattleRecords.ownClub.name }}</span>
                 <span class="report-title-dot">·</span>
-                <span>月度战报</span>
+                <span>蟠桃园月度战报</span>
               </div>
               <div class="report-subtitle">
                 <span
